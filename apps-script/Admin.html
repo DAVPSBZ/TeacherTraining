@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html><head><base target="_top"><?!= include('Style'); ?>
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:18px}
+.stat{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border-radius:18px;padding:16px;animation:up .6s both;box-shadow:0 10px 24px rgba(99,102,241,.3)}
+.stat b{font-size:1.9rem;display:block}.stat span{font-size:.75rem;opacity:.9}
+.stat:nth-child(2){background:linear-gradient(135deg,#0ea5e9,#06b6d4)}.stat:nth-child(3){background:linear-gradient(135deg,#10b981,#059669)}.stat:nth-child(4){background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem}.tbl td,.tbl th{padding:8px;border-bottom:1px solid #eef2ff;text-align:left}
+.tbl th{color:var(--mut);font-weight:500}
+.bar{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--p),#ec4899);transition:width 1s;width:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.scroll{max-height:340px;overflow:auto}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+</style></head>
+<body><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="loader" id="loader"><div class="spin"></div><b>Loading…</b></div><div class="toast" id="toast"></div>
+<div class="wrap" style="max-width:1100px">
+  <div class="head"><img id="logo" src="https://davrecruit.davcmc.in/CBT/logo.png" onerror="this.style.display='none'"><h1>Admin Dashboard</h1><div class="sub">Training responses • summaries • downloads</div>
+    <div style="margin-top:10px"><a id="back" class="btn ghost" target="_top" style="display:none;padding:7px 18px;font-size:.8rem;text-decoration:none">← Back to Form</a></div></div>
+
+  <div class="card" id="login" style="max-width:420px;margin:22px auto">
+    <label>Admin Password</label><input type="password" id="pw" onkeydown="if(event.key==='Enter')login()">
+    <div class="row"><span></span><button class="btn" onclick="login()">🔐 Login</button></div>
+  </div>
+
+  <div id="dash" style="display:none">
+    <div class="card">
+      <div class="grid"><div><label>Training Session</label><select id="sess" onchange="load()"></select></div>
+      <div><label>Search (name / school / WhatsApp)</label><input id="q" oninput="renderList()"></div></div>
+      <div class="stats" id="stats"></div>
+      <div class="dl">
+        <button class="btn" onclick="dlNeeds()">⬇ Level-wise Training Needs</button>
+        <button class="btn" onclick="dlChapters()">⬇ Level-wise Chapter Demand (count)</button>
+        <button class="btn" onclick="dlDiff()">⬇ Difficulties (topic-wise)</button>
+        <button class="btn" onclick="dlSummary()">⬇ Summary (School / Subject / Level)</button>
+        <button class="btn" onclick="dlSubjLevel()">⬇ Subject • Level • Need • Count</button>
+        <button class="btn" onclick="dlCommon()">⬇ Common Needs (all subjects)</button>
+        <button class="btn" onclick="dlTop()">⬇ Subject-wise Most Common Needs</button>
+        <button class="btn ghost" onclick="dlAll()">⬇ All Responses</button>
+      </div>
+    </div>
+    <div class="cols">
+      <div class="card"><h3>🏫 School-wise count</h3><div class="scroll" id="tSchool"></div></div>
+      <div class="card"><h3>📘 Subject-wise count</h3><div class="scroll" id="tSubject"></div></div>
+      <div class="card"><h3>📊 Level-wise Training Need count</h3><div class="scroll" id="tLevel"></div></div>
+      <div class="card"><h3>🎓 Master Trainer Level count</h3><div class="scroll" id="tMT"></div></div>
+    </div>
+    <div class="card"><h3>🧮 Subject × Level – Training Need count</h3><div class="sub">Number of training needs raised, by subject and level (darker = more).</div><div class="scroll" id="tMatrix"></div></div>
+    <div class="card"><h3>🤝 Common needs across subjects</h3><div class="sub" id="commonNote"></div><div class="scroll" id="tCommon"></div></div>
+    <div class="card"><h3>⭐ Subject-wise most common needs (top 3)</h3><div class="scroll" id="tTop"></div></div>
+    <div class="card"><h3>📋 Subject • Level • Need • Count</h3>
+      <div class="grid"><div><label>Subject</label><select id="fSub" onchange="renderDetail()"></select></div><div><label>Level</label><select id="fLvl" onchange="renderDetail()"></select></div></div>
+      <div class="scroll" style="max-height:420px" id="tDetail"></div></div>
+    <div class="card"><h3>🧾 Responses</h3><div class="scroll" style="max-height:420px" id="tList"></div></div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let TOKEN,CFG,DATA=[];
+function toast(m){const t=$('toast');t.textContent=m;t.className='toast show err';setTimeout(()=>t.className='toast',3500)}
+function loading(o){$('loader').classList.toggle('show',o)}
+function login(){loading(true);google.script.run.withSuccessHandler(r=>{loading(false);
+  if(!r.ok){toast('Wrong password');return}
+  TOKEN=r.token;CFG=r.config;if(CFG.url||window.PAGES_MODE){const b=$('back');b.href=window.PAGES_MODE?'index.html':CFG.url;b.style.display='inline-block'}if(CFG.logo)$('logo').src=CFG.logo;$('login').style.display='none';$('dash').style.display='block';
+  $('sess').innerHTML='<option value="__ALL__">All Sessions</option>'+CFG.sessions.map(s=>`<option>${esc(s.name)}</option>`).join('');load();
+ }).withFailureHandler(e=>{loading(false);toast(e.message)}).adminLogin($('pw').value)}
+function load(){loading(true);google.script.run.withSuccessHandler(d=>{loading(false);DATA=d;render()})
+  .withFailureHandler(e=>{loading(false);toast(e.message)}).adminData(TOKEN,$('sess').value)}
+
+function tally(fn){const m={};DATA.forEach(r=>{[].concat(fn(r)).forEach(k=>{if(k)m[k]=(m[k]||0)+1})});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function table(rows,h){const mx=Math.max(1,...rows.map(r=>r[1]));
+  return `<table class="tbl"><tr><th>${h}</th><th>Count</th><th style="width:35%"></th></tr>`+rows.map(r=>`<tr><td>${esc(r[0])}</td><td><b>${r[1]}</b></td><td><div class="bar" data-w="${r[1]/mx*100}"></div></td></tr>`).join('')+'</table>'}
+function countUp(el,to){let n=0;const st=Math.max(1,Math.ceil(to/30));const t=setInterval(()=>{n=Math.min(to,n+st);el.textContent=n;if(n>=to)clearInterval(t)},30)}
+function render(){
+  const sc=tally(r=>r.school),sb=tally(r=>r.subject),lv=tally(r=>r.needs.map(n=>n.level)),mt=tally(r=>r.mtLevels||[]);
+  $('stats').innerHTML=[['Responses',DATA.length],['Schools',sc.length],['Subjects',sb.length],['Master Trainers',DATA.filter(r=>r.isMT==='Yes').length]]
+    .map(x=>`<div class="stat"><b>0</b><span>${x[0]}</span></div>`).join('');
+  document.querySelectorAll('.stat b').forEach((b,i)=>countUp(b,[DATA.length,sc.length,sb.length,DATA.filter(r=>r.isMT==='Yes').length][i]));
+  $('tSchool').innerHTML=table(sc,'School');$('tSubject').innerHTML=table(sb,'Subject');$('tLevel').innerHTML=table(lv,'Level');$('tMT').innerHTML=table(mt,'Level');
+  setTimeout(()=>document.querySelectorAll('.bar').forEach(b=>b.style.width=b.dataset.w+'%'),50);
+  renderNeeds();renderList();
+}
+function renderList(){const q=$('q').value.toLowerCase();
+  const rows=DATA.filter(r=>!q||[r.name,r.school,r.whatsapp,r.email].join(' ').toLowerCase().indexOf(q)>-1);
+  $('tList').innerHTML=`<table class="tbl"><tr><th>Time</th><th>Name</th><th>WhatsApp</th><th>School</th><th>Subject</th><th>MT</th><th>Edited</th></tr>`+
+   rows.map(r=>`<tr><td>${esc(r.ts)}</td><td>${esc(r.name)}</td><td>${esc(r.whatsapp)}</td><td>${esc(r.school)}</td><td>${esc(r.subject)}</td><td>${esc(r.isMT)}</td><td>${r.ec?'Yes':'No'}</td></tr>`).join('')+'</table>'}
+
+/* ===== subject / level / need analysis ===== */
+let NS={det:[],sn:{},cm:{},subs:[]};
+const needLabel=n=>'Class '+n.cls+(n.chNo?' • Ch '+n.chNo+(n.chName?' '+n.chName:''):'')+(n.topic?' • '+n.topic:'');
+const needKey=n=>[n.cls,n.chNo||'',(n.chName||'').trim().toLowerCase(),(n.topic||'').trim().toLowerCase()].join('|');
+function needStats(){
+  const det={},sn={},cm={},subs=new Set();
+  DATA.forEach(r=>{subs.add(r.subject);const sD=new Set(),sS=new Set();
+    r.needs.forEach(n=>{const nk=needKey(n),lab=needLabel(n),k1=[r.subject,n.level,nk].join('||');
+      if(!sD.has(k1)){sD.add(k1);(det[k1]=det[k1]||{Subject:r.subject,Level:n.level,Need:lab,Count:0}).Count++}
+      const k2=r.subject+'||'+nk;
+      if(!sS.has(k2)){sS.add(k2);const o=(sn[r.subject]=sn[r.subject]||{});(o[nk]=o[nk]||{Need:lab,Count:0}).Count++;
+        const c=(cm[nk]=cm[nk]||{Need:lab,subjects:{},Teachers:0});c.subjects[r.subject]=1;c.Teachers++}})});
+  const d=Object.values(det).sort((a,b)=>a.Subject.localeCompare(b.Subject)||lvRank(a.Level)-lvRank(b.Level)||b.Count-a.Count||a.Need.localeCompare(b.Need));
+  return {det:d,sn:sn,cm:cm,subs:[...subs].sort()};
+}
+function commonArr(){const t=NS.subs.length;
+  return Object.values(NS.cm).map(c=>({Need:c.Need,SubjectsCount:Object.keys(c.subjects).length,Subjects:Object.keys(c.subjects).sort().join(', '),Teachers:c.Teachers,All:t>1&&Object.keys(c.subjects).length===t}))
+   .sort((a,b)=>b.SubjectsCount-a.SubjectsCount||b.Teachers-a.Teachers||a.Need.localeCompare(b.Need))}
+function topArr(limit){const o=[];NS.subs.forEach(sb=>{
+  Object.values(NS.sn[sb]).sort((a,b)=>b.Count-a.Count||a.Need.localeCompare(b.Need)).slice(0,limit||999).forEach((x,i)=>o.push({Subject:sb,Rank:i+1,Need:x.Need,Count:x.Count}))});return o}
+function renderNeeds(){
+  NS=needStats();
+  const levels=[...new Set(NS.det.map(x=>x.Level))].sort((a,b)=>lvRank(a)-lvRank(b)||a.localeCompare(b));
+  // matrix
+  const m={};let mx=1;NS.det.forEach(x=>{const r=m[x.Subject]=m[x.Subject]||{};r[x.Level]=(r[x.Level]||0)+x.Count;mx=Math.max(mx,r[x.Level])});
+  $('tMatrix').innerHTML=NS.subs.length?`<table class="tbl"><tr><th>Subject</th>${levels.map(l=>`<th>${esc(l)}</th>`).join('')}<th>Total</th></tr>`+
+    NS.subs.map(sb=>{let tot=0;return `<tr><td><b>${esc(sb)}</b></td>`+levels.map(l=>{const v=(m[sb]||{})[l]||0;tot+=v;
+      return `<td style="background:rgba(99,102,241,${v?0.1+0.6*v/mx:0});${v/mx>.55?'color:#fff;':''}font-weight:600">${v||'-'}</td>`}).join('')+`<td><b>${tot}</b></td></tr>`}).join('')+'</table>':'<p class="sub">No data</p>';
+  // common
+  const ca=commonArr(),all=ca.filter(x=>x.All),shared=ca.filter(x=>x.SubjectsCount>1).slice(0,15);
+  $('commonNote').textContent=NS.subs.length<2?'Only one subject in the selected data.':
+    all.length?`✅ ${all.length} need(s) are common to ALL ${NS.subs.length} subjects.`:`No single need is common to all ${NS.subs.length} subjects. Showing needs shared by the most subjects.`;
+  $('tCommon').innerHTML=shared.length?`<table class="tbl"><tr><th>Need</th><th>Subjects</th><th>Teachers</th><th></th></tr>`+shared.map(x=>
+    `<tr><td>${esc(x.Need)}</td><td>${x.SubjectsCount} / ${NS.subs.length}<div class="sub">${esc(x.Subjects)}</div></td><td><b>${x.Teachers}</b></td><td>${x.All?'<span style="background:#d1fae5;color:#047857;padding:3px 9px;border-radius:9px;font-size:.72rem">All subjects</span>':''}</td></tr>`).join('')+'</table>':'<p class="sub">No need is shared by more than one subject.</p>';
+  // top per subject
+  const top=topArr(3);
+  $('tTop').innerHTML=top.length?`<table class="tbl"><tr><th>Subject</th><th>#</th><th>Need</th><th>Teachers</th></tr>`+top.map(x=>
+    `<tr style="${x.Rank===1?'background:#eef2ff;font-weight:600':''}"><td>${x.Rank===1?esc(x.Subject):''}</td><td>${x.Rank}</td><td>${esc(x.Need)}</td><td>${x.Count}</td></tr>`).join('')+'</table>':'<p class="sub">No data</p>';
+  // detail filters
+  const fs=$('fSub').value,fl=$('fLvl').value;
+  $('fSub').innerHTML='<option value="">All subjects</option>'+NS.subs.map(x=>`<option>${esc(x)}</option>`).join('');
+  $('fLvl').innerHTML='<option value="">All levels</option>'+levels.map(x=>`<option>${esc(x)}</option>`).join('');
+  $('fSub').value=NS.subs.indexOf(fs)>-1?fs:'';$('fLvl').value=levels.indexOf(fl)>-1?fl:'';
+  renderDetail();
+}
+function renderDetail(){const s=$('fSub').value,l=$('fLvl').value,rows=NS.det.filter(x=>(!s||x.Subject===s)&&(!l||x.Level===l));
+  $('tDetail').innerHTML=rows.length?`<table class="tbl"><tr><th>Subject</th><th>Level</th><th>Need</th><th>Count</th></tr>`+rows.map(x=>`<tr><td>${esc(x.Subject)}</td><td>${esc(x.Level)}</td><td>${esc(x.Need)}</td><td><b>${x.Count}</b></td></tr>`).join('')+'</table>':'<p class="sub">No data</p>'}
+function dlSubjLevel(){csv('Subject_Level_Need_Count',NS.det.map(x=>({Subject:x.Subject,Level:x.Level,Need:x.Need,Count:x.Count})))}
+function dlCommon(){csv('Common_Needs_Across_Subjects',commonArr().map(x=>({Need:x.Need,'Subjects Count':x.SubjectsCount,'Total Subjects':NS.subs.length,Subjects:x.Subjects,Teachers:x.Teachers,'Common To All Subjects':x.All?'Yes':'No'})))}
+function dlTop(){csv('Subject_Wise_Most_Common_Needs',topArr())}
+
+/* CSV */
+function csv(name,rows){if(!rows.length){toast('No data to download');return}
+  const k=Object.keys(rows[0]),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const t='\ufeff'+[k.map(q).join(',')].concat(rows.map(r=>k.map(c=>q(r[c])).join(','))).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=name+'.csv';document.body.appendChild(a);a.click();a.remove()}
+const ORD=['1st','2nd','3rd','4th'], LVL=['Primary','Middle','Secondary','Sr. Secondary'];
+const lvRank=l=>{const i=LVL.indexOf(l);return i<0?9:i};
+function dlNeeds(){const o=[];DATA.forEach(r=>r.needs.forEach((n,i)=>o.push({Level:n.level,Class:n.cls,'Chapter No':n.chNo,'Chapter Name':n.chName||'',Topic:n.topic||'',Priority:ORD[i],Teacher:r.name,WhatsApp:r.whatsapp,School:r.school,Subject:r.subject,Session:r.session})));
+  o.sort((a,b)=>lvRank(a.Level)-lvRank(b.Level)||String(a.Class).localeCompare(b.Class,undefined,{numeric:true})||(+a['Chapter No']||0)-(+b['Chapter No']||0));csv('LevelWise_Training_Needs',o)}
+function dlChapters(){const m={};DATA.forEach(r=>r.needs.forEach(n=>{const k=[n.level,n.cls,n.chNo||'',(n.chName||'').toLowerCase(),(n.topic||'').toLowerCase()].join('|');m[k]=m[k]||{Level:n.level,Class:n.cls,'Chapter No':n.chNo||'','Chapter Name':n.chName||'',Topic:n.topic||'','Teachers Count':0};m[k]['Teachers Count']++}));
+  csv('LevelWise_Chapter_Demand',Object.values(m).sort((a,b)=>lvRank(a.Level)-lvRank(b.Level)||b['Teachers Count']-a['Teachers Count']))}
+function dlDiff(){const o=[];DATA.forEach(r=>CFG.diffs.forEach(d=>o.push({Topic:d.label,Teacher:r.name,WhatsApp:r.whatsapp,School:r.school,Subject:r.subject,Difficulty:r.diff[d.k],Session:r.session})));
+  o.sort((a,b)=>a.Topic.localeCompare(b.Topic));csv('Difficulties_Integration',o)}
+function dlSummary(){const o=[];tally(r=>r.school).forEach(x=>o.push({Type:'School',Name:x[0],Count:x[1]}));tally(r=>r.subject).forEach(x=>o.push({Type:'Subject',Name:x[0],Count:x[1]}));
+  tally(r=>r.needs.map(n=>n.level)).forEach(x=>o.push({Type:'Training Need Level',Name:x[0],Count:x[1]}));tally(r=>r.mtLevels||[]).forEach(x=>o.push({Type:'Master Trainer Level',Name:x[0],Count:x[1]}));csv('Summary',o)}
+function dlAll(){csv('All_Responses',DATA.map(r=>{const o={Session:r.session,Time:r.ts,Name:r.name,Email:r.email,OASIS:r.oasisNA?'NA':r.oasis,WhatsApp:r.whatsapp,Designation:r.designation,Appointment:r.appointment,School:r.school,Subject:r.subject,
+  Classes:r.classes.map(c=>c.periods?c.cls+'('+c.periods+')':c.cls).join('; '),Zonal_Group:r.zonal,Master_Trainer:r.isMT,MT_Group:r.mtGroup,MT_Levels:(r.mtLevels||[]).join('; '),Last_CMC_Date:r.lastTrainDate,Last_CMC_Level:r.lastTrainLevel,Prev_Level:r.prevLevel};
+  r.needs.forEach((n,i)=>o[ORD[i]+' Need']=n.level+' | '+n.cls+(n.chNo?' | Ch '+n.chNo+' '+n.chName:'')+' | Topic: '+(n.topic||''));CFG.diffs.forEach(d=>o[d.label]=r.diff[d.k]);CFG.texts.forEach(d=>o[d.label]=r.txt[d.k]);return o}))}
+</script></body></html>
