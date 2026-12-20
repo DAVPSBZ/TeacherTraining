@@ -157,10 +157,78 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--g2);box-sha
 @media print{body::before{display:none}.hero{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .who{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-weight:700;color:var(--navy)}
+/* ===== black & white friendly reports (preview matches print) ===== */
+.sheet{--navy:#000;--acc:#000;--tint:#ececec;color:#000;border-top:4px solid #000}
+.sheet td,.sheet th{border-color:#000}
+.sheet th{background:#d9d9d9;color:#000}
+.sheet td.gp{background:#ececec;color:#000}
+.sheet td small{color:#333;font-size:10.5px}
+.sheet td.ab,.sheet tr.abr td{background:#cfcfcf;color:#000;font-weight:800}
+.sheet td.ab{outline:1.5px solid #000;outline-offset:-3px}
+.sheet img{filter:grayscale(1) contrast(1.2)}
+.sheet,.sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet h1,.ob h1,.ob h4,.ob .op,.ob .oscale{color:#000}
+.ob .ov{border-color:#000}
+.ob table.ot th{background:#d9d9d9;color:#000}
+.sheet.ob{border:3px double #000}
+/* ===== splash v2 ===== */
+#splash{overflow:hidden;background:#101c4d;transition:opacity .7s,transform .7s}
+#splash.out{opacity:0;transform:scale(1.08)}
+#splash>*{position:relative;z-index:2}
+#splash>.sp-bg,#splash>.sp-orbs{position:absolute;z-index:0;inset:0}
+.sp-bg{background:linear-gradient(160deg,#101c4d,#2d4a9a 55%,#6a3fb0)}
+.sp-bg::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.2),transparent 38%),radial-gradient(circle at 80% 72%,rgba(255,190,110,.28),transparent 42%);animation:aur 9s ease-in-out infinite alternate}
+.sp-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/34px 34px;-webkit-mask:radial-gradient(circle,#000 25%,transparent 75%);mask:radial-gradient(circle,#000 25%,transparent 75%)}
+@keyframes aur{to{transform:translate(4%,-3%) scale(1.15) rotate(6deg)}}
+.sp-orbs i{position:absolute;font-style:normal;opacity:.5;animation:flo 10s ease-in-out infinite alternate;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+@keyframes flo{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-34px) rotate(12deg)}}
+.sp-core{position:relative;width:190px;height:190px;display:grid;place-items:center;margin-bottom:8px}
+#splash .sp-core img{width:104px;padding:7px;position:relative;z-index:2;animation:pop .9s cubic-bezier(.2,1.4,.4,1),glow 2.4s .9s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.55),0 0 24px rgba(255,255,255,.35)}50%{box-shadow:0 0 0 18px rgba(255,255,255,0),0 0 46px rgba(255,255,255,.6)}}
+.sp-ring{position:absolute;inset:6px;border-radius:50%;border:2px dashed rgba(255,255,255,.5);animation:rot 14s linear infinite}
+.sp-ring.r2{inset:-12px;border:2px dotted rgba(255,255,255,.35);animation-duration:22s;animation-direction:reverse}
+.sp-ring.r3{inset:-30px;border:1px solid rgba(255,255,255,.25);animation-duration:9s}
+.sp-ring.r1::after,.sp-ring.r3::after{content:"";position:absolute;top:-6px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;box-shadow:0 0 14px 2px #fff}
+.sp-ring.r3::after{background:#ffb74d;box-shadow:0 0 14px 2px #ffb74d}
+@keyframes rot{to{transform:rotate(360deg)}}
+#splash h1{font-size:27px;margin:20px 0 2px;letter-spacing:.3px;animation:none;text-shadow:0 3px 14px rgba(0,0,0,.35)}
+.sp-l{display:inline-block;opacity:0;animation:ltr .55s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes ltr{from{opacity:0;transform:translateY(22px) scale(.6) rotate(-8deg)}to{opacity:1}}
+.sp-sub{margin:0;opacity:.85;letter-spacing:2px;font-size:12px;text-transform:uppercase}
+.sp-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 14px;max-width:360px}
+.sp-chips span{padding:6px 12px;border-radius:99px;font-size:13px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px);animation:rise .6s both}
+.sp-chips span:nth-child(1){animation-delay:1.1s}.sp-chips span:nth-child(2){animation-delay:1.25s}.sp-chips span:nth-child(3){animation-delay:1.4s}.sp-chips span:nth-child(4){animation-delay:1.55s}
+.sp-clk{display:flex;align-items:center;gap:12px;animation:rise .7s 1.7s both}
+.sp-clk svg{width:62px;height:62px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.3))}
+.cf{fill:rgba(255,255,255,.12);stroke:#fff;stroke-width:3}
+#spk line{stroke:#fff;stroke-width:2.5;stroke-linecap:round}
+.hand{stroke:#fff;stroke-linecap:round;transform-origin:50px 50px;animation:tick linear infinite}.hand.sh{stroke:#ffb74d}
+@keyframes tick{from{transform:rotate(var(--a,0deg))}to{transform:rotate(calc(var(--a,0deg) + 360deg))}}
+.sp-time{font-size:13px;opacity:.9;text-align:left;max-width:150px;line-height:1.35}
+#splash .ld{width:230px;margin-top:18px;height:6px}#splash .ld i{background:linear-gradient(90deg,#ffb74d,#fff);animation-duration:3.9s}
+.sp-step{margin-top:8px;font-size:13px;opacity:.9;min-height:18px}.sp-step.sw{animation:rise .4s both}
+/* clock mouse trail */
+#trail{position:fixed;inset:0;pointer-events:none;z-index:120;color:var(--g2,#3b5bdb)}
+#ckh{position:absolute;left:0;top:0;width:36px;height:36px;margin:-18px 0 0 -18px;opacity:0;transition:opacity .25s;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+#ckh.on{opacity:1}
+.tc{position:absolute;animation:tcf .95s ease-out forwards;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+@keyframes tcf{from{opacity:.95;transform:translate(-50%,-50%) scale(1) rotate(0)}to{opacity:0;transform:translate(-50%,-10%) scale(.2) rotate(160deg)}}
+.hm,.hh{transform-origin:12px 12px;animation:spn 1.6s linear infinite}.hh{animation-duration:19s}
+@keyframes spn{to{transform:rotate(360deg)}}
+@media print{#trail,#splash{display:none!important}}
+@media(hover:none){#ckh{display:none}}
+@media(prefers-reduced-motion:reduce){.sp-l,.sp-chips span,.sp-clk{opacity:1!important}#trail{display:none}}
 </style>
 </head>
 <body data-t="2">
-<div id="splash"><img class="lg" alt=""><h1>Training Sheet Generator</h1><p>DAV Public Schools · Bihar Zone J</p><div class="ld"><i></i></div></div>
+<div id="splash">
+ <div class="sp-bg"></div><div class="sp-orbs"></div>
+ <div class="sp-core"><div class="sp-ring r1"></div><div class="sp-ring r2"></div><div class="sp-ring r3"></div><img class="lg" alt=""></div>
+ <h1 id="spt"></h1><p class="sp-sub">DAV Public Schools · Bihar Zone J</p>
+ <div class="sp-chips"><span>📋 Registration</span><span>✅ Attendance</span><span>📝 Observation</span><span>☁️ Live sync</span></div>
+ <div class="sp-clk"><svg viewBox="0 0 100 100"><circle class="cf" cx="50" cy="50" r="46"/><g id="spk"></g><line class="hand shh" x1="50" y1="50" x2="50" y2="31" stroke-width="5"/><line class="hand sm" x1="50" y1="50" x2="50" y2="20" stroke-width="3.5"/><line class="hand sh" x1="50" y1="50" x2="50" y2="14" stroke-width="2"/><circle cx="50" cy="50" r="3.5" fill="#fff"/></svg><div class="sp-time" id="spd"></div></div>
+ <div class="ld"><i></i></div><div class="sp-step" id="sps">Starting up…</div>
+</div>
 <div class="top"><img class="lg" alt=""><div><b>Training Sheet Generator</b><small>Registration &amp; attendance lists</small></div><span id="sync" class="pill off" onclick="sync()" title="Tap to sync">Not connected</span></div>
 <div class="tabs"><i class="ind"></i><button id="t2" class="on" onclick="tab(2)"><span>🗂️</span>Data</button><button id="t1" onclick="tab(1)"><span>📄</span>Reports</button><button id="t3" onclick="tab(3)"><span>✅</span>Attendance</button><button id="t4" onclick="tab(4)"><span>📝</span>Observe</button></div>
 
@@ -422,7 +490,7 @@ function asaved(){$("asv").innerHTML=[...A].sort((a,b)=>(b.ts||"").localeCompare
 function aopen(k){const r=A.find(x=>x.key==k);if(!r)return;$("agp").value=r.group;if([...$("adt").options].some(o=>o.value==r.date))$("adt").value=r.date;$("ases").value=r.session;alist();scrollTo(0,0)}
 function aprint(){const it=items(),v=venueName();if(!v||!$("adt").value)return toast("Set the venue and dates in the Reports tab first.");
  const t=$("agp").selectedOptions[0].text,id=r=>r.t+"|"+r.c;let n=0;curSC=S.sc[$("agp").value]||"";
- const body=it.map(r=>`<tr${abs.has(id(r))?' style="background:#fdeaea;color:#b3261e"':""}><td class="c">${++n}</td><td>${esc(r.t)}<small>${esc(r.n)}</small></td><td class="c" style="width:90px">${abs.has(id(r))?"Absent":"Present"}</td></tr>`).join("");
+ const body=it.map(r=>`<tr${abs.has(id(r))?' class="abr"':""}><td class="c">${++n}</td><td>${esc(r.t)}<small>${esc(r.n)}</small></td><td class="c" style="width:90px">${abs.has(id(r))?"<b>ABSENT</b>":"Present"}</td></tr>`).join("");
  $("pv").innerHTML=`<div class="sheet"><table><thead>${head(t,"Attendance Record ("+$("ases").value+")",v,fmtL($("adt").value),$("ph").value)}<tr><th>S/N</th><th style="text-align:left">Teacher's Name</th><th>Status</th></tr></thead><tbody>${body}</tbody></table><p>Present: <b>${it.length-abs.size}</b> &nbsp; Absent: <b>${abs.size}</b> &nbsp; Total: <b>${it.length}</b></p>${foot($("vc").value.trim())}</div>`;
  $("pv").classList.remove("hide");fit();setTimeout(()=>window.print(),300)}
 addEventListener("afterprint",()=>{if(document.body.dataset.t=="3"){$("pv").innerHTML="";$("pv").classList.add("hide")}});
@@ -433,7 +501,7 @@ function aprintAll(){const v=venueName(),g=$("agp").value,ds=rangeDates($("sd").
  dt=ds.length>3?fmtL(ds[0])+" to "+fmtL(ds[ds.length-1]):ds.map(fmtL).join(" & ");
  const body=it.map(r=>{let p=0,m=0;const cells=ds.map(d=>SS.map(x=>{const a=rec(d,x);if(!a)return'<td class="c">–</td>';m++;if(a.absent.includes(r.t+"|"+r.c)){ab++;return'<td class="c ab">A</td>'}p++;return'<td class="c">P</td>'}).join("")).join("");
   return `<tr><td class="c">${++n}</td><td>${esc(r.t)}<small>${esc(r.c)}${r.d?" · "+esc(r.d):""}</small></td>${cells}<td class="c"><b>${p}/${m}</b></td></tr>`}).join("");
- $("pv").innerHTML=`<div class="sheet"><table><thead>${head(t,"Attendance Summary (All Days)",v,dt,$("ph").value)}<tr><th rowspan="2">S/N</th><th rowspan="2" style="text-align:left">Teacher's Name</th>${ds.map(d=>`<th colspan="2">${fmtS(d)}</th>`).join("")}<th rowspan="2">Present</th></tr><tr>${ds.map(()=>'<th class="sm">Pre</th><th class="sm">Post</th>').join("")}</tr></thead><tbody>${body}</tbody></table><p style="font-size:12px">P = Present, <span style="color:#b3261e;font-weight:700">A = Absent</span>, – = not marked. Total absences marked: <b>${ab}</b></p>${foot($("vc").value.trim())}</div>`;
+ $("pv").innerHTML=`<div class="sheet"><table><thead>${head(t,"Attendance Summary (All Days)",v,dt,$("ph").value)}<tr><th rowspan="2">S/N</th><th rowspan="2" style="text-align:left">Teacher's Name</th>${ds.map(d=>`<th colspan="2">${fmtS(d)}</th>`).join("")}<th rowspan="2">Present</th></tr><tr>${ds.map(()=>'<th class="sm">Pre</th><th class="sm">Post</th>').join("")}</tr></thead><tbody>${body}</tbody></table><p style="font-size:12px">P = Present, <b>A = Absent (shaded)</b>, – = not marked. Total absences marked: <b>${ab}</b></p>${foot($("vc").value.trim())}</div>`;
  $("pv").classList.remove("hide");fit();setTimeout(()=>window.print(),300)}
 function aexp(){if(!A.length)return toast("No saved attendance yet.");
  const rows=[["Venue","Date","Session","Subject","Teacher","School Code","Status"]];
@@ -517,7 +585,39 @@ function oprint(){
 document.querySelectorAll(".lg").forEach(i=>i.src=LOGO);
 refresh();IDS.forEach(i=>{if(S[i]!=null)$(i).value=S[i]});oth();$("e_d").innerHTML="<option></option>"+DESIG.map(x=>`<option>${x}</option>`).join("");$("e_a").innerHTML="<option></option>"+NAT.map(x=>`<option>${x}</option>`).join("");tab(2);setSync(apiU()?"ok":"off");
 $("api").addEventListener("change",()=>sync());addEventListener("online",flush);setInterval(()=>{if(!document.hidden)flush()},30000);if(apiU())sync(true);
-setTimeout(()=>$("splash").classList.add("out"),1800);$("splash").onclick=()=>$("splash").classList.add("out");
+
+</script>
+<script>
+/* splash timeline */
+(function(){
+ const $=id=>document.getElementById(id),sp=$("splash"),d=new Date();
+ const t=$("spt");[..."Training Sheet Generator"].forEach((c,i)=>{const e=document.createElement("span");e.className="sp-l";e.style.animationDelay=(.4+i*.045)+"s";e.textContent=c==" "?"\u00a0":c;t.appendChild(e)});
+ const fl=sp.querySelector(".sp-orbs");["📚","🕑","✏️","📋","🎓","⏰","🏫","✅","📝","🔔","🧑‍🏫","📅","🕒","📖"].forEach((x,i)=>{const e=document.createElement("i");e.textContent=x;e.style.cssText=`left:${(i*37+6)%92}%;top:${(i*53+5)%88}%;animation-delay:${-i*1.1}s;animation-duration:${8+i%5*2}s;font-size:${18+i%4*7}px`;fl.appendChild(e)});
+ let k="";for(let i=0;i<12;i++)k+=`<line x1="50" y1="${i%3?8:6}" x2="50" y2="${i%3?12:15}" transform="rotate(${i*30} 50 50)"/>`;$("spk").innerHTML=k;
+ const s=d.getSeconds(),m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
+ [["sh",s*6,60],["sm",m*6,3600],["shh",h*30,43200]].forEach(([c,a,du])=>{const e=sp.querySelector(".hand."+c);e.style.setProperty("--a",a+"deg");e.style.animationDuration=du+"s"});
+ $("spd").innerHTML=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+"<br>"+d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",year:"numeric"});
+ ["Starting up…","Loading teacher data…","Syncing with Google Sheet…","Preparing reports…","Ready ✓"].forEach((x,i)=>setTimeout(()=>{const e=$("sps");e.textContent=x;e.classList.remove("sw");void e.offsetWidth;e.classList.add("sw")},i*850));
+ const go=()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),800)};setTimeout(go,4000);sp.onclick=go;
+})();
+/* clock mouse trail */
+(function(){
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const tr=document.createElement("div");tr.id="trail";document.body.appendChild(tr);
+ const face='<circle cx="12" cy="12" r="10.5" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M12 3v1.8M21 12h-1.8M12 21v-1.8M3 12h1.8" stroke="currentColor" stroke-width="1.3"/>';
+ const ln=(y,w,x)=>`<line x1="12" y1="12" x2="12" y2="${y}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" ${x}/>`;
+ const ck=(h,m)=>`<svg viewBox="0 0 24 24" width="100%" height="100%">${face}${ln(6.2,1.7,`transform="rotate(${m} 12 12)"`)}${ln(8.4,2.3,`transform="rotate(${h} 12 12)"`)}</svg>`;
+ const hd=document.createElement("div");hd.id="ckh";hd.innerHTML=`<svg viewBox="0 0 24 24" width="100%" height="100%">${face}${ln(6.2,1.7,'class="hm"')}${ln(8.4,2.3,'class="hh"')}<circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>`;tr.appendChild(hd);
+ let tx=0,ty=0,x=0,y=0,lx=-99,ly=-99,n=0,run=false;
+ const loop=()=>{x+=(tx-x)*.28;y+=(ty-y)*.28;hd.style.transform=`translate(${x}px,${y}px)`;requestAnimationFrame(loop)};
+ addEventListener("pointermove",e=>{
+  tx=e.clientX;ty=e.clientY;
+  if(e.pointerType=="mouse"||e.pointerType=="pen"){hd.classList.add("on");if(!run){run=true;x=tx;y=ty;loop()}}
+  if(Math.hypot(tx-lx,ty-ly)<26)return;lx=tx;ly=ty;
+  const c=document.createElement("div"),z=15+Math.random()*10;c.className="tc";c.style.cssText=`left:${tx}px;top:${ty}px;width:${z}px;height:${z}px`;
+  c.innerHTML=ck((n*30)%360,(n*90+Math.random()*60)%360);n++;tr.appendChild(c);c.addEventListener("animationend",()=>c.remove())},{passive:true});
+ document.documentElement.addEventListener("pointerleave",()=>hd.classList.remove("on"));
+})();
 </script>
 </body>
 </html>
