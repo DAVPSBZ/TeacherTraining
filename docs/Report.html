@@ -222,7 +222,7 @@ DAV College Managing Committee
 <div class="card hide" id="obcard"><h2>Observers (admin)</h2><div id="obl"></div>
   <div class="g" style="margin-top:10px"><div><label>Username</label><input id="ob_u" autocapitalize="none"></div><div><label>Full name</label><input id="ob_n"></div>
   <div><label>PIN (4 to 6 digits)</label><input id="ob_p" type="password" inputmode="numeric" maxlength="6"></div></div>
-  <div class="row"><button class="btn ok" onclick="obadd()">Add / reset observer</button><button class="btn s" onclick="obAllExp()">Export all forms</button></div></div>
+  <div class="row"><button class="btn ok" id="obb" onclick="obadd()">Add observer</button><button class="btn s hide" id="obc" onclick="obreset()">Cancel edit</button><button class="btn s" onclick="obAllExp()">Export all forms</button></div></div>
 </section>
 <section id="p3" class="hide"><div class="card"><h2>Mark attendance</h2>
   <p style="margin:0 0 10px;color:var(--mut);font-size:14px">Venue and dates come from the Reports tab. Everyone starts as present; tap a name to mark absent.</p>
@@ -489,11 +489,15 @@ async function pullObs(){if(!me||!apiU())return;try{const d=await(await fetch(ap
 async function adm(q){return(await fetch(apiU()+"?"+q+"&k="+encodeURIComponent(ADM))).json()}
 async function post(b){return(await fetch(apiU(),{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({...b,k:ADM})})).json()}
 async function oblist(){if(!apiU())return $("obl").innerHTML="<p style='color:var(--mut)'>Not connected to the Google Sheet.</p>";
- try{const d=await adm("action=observers");if(!d.ok)throw 0;$("obl").innerHTML=d.rows.map(r=>`<div class="hit"><div>${esc(r.name)}<small>${esc(r.username)}</small></div><button class="btn r" data-u="${esc(r.username)}" onclick="obdel(this.dataset.u)">Remove</button></div>`).join("")||"<p style='color:var(--mut)'>No observers yet.</p>"}
+ try{const d=await adm("action=observers");if(!d.ok)throw 0;OBL=d.rows;$("obl").innerHTML=d.rows.map(r=>`<div class="hit"><div>${esc(r.name)}<small>${esc(r.username)}</small></div><div style="display:flex;gap:6px"><button class="btn s" data-u="${esc(r.username)}" onclick="obedit(this.dataset.u)">Edit</button><button class="btn r" data-u="${esc(r.username)}" onclick="obdel(this.dataset.u)">Remove</button></div></div>`).join("")||"<p style='color:var(--mut)'>No observers yet.</p>"}
  catch(e){$("obl").innerHTML="<p style='color:var(--acc)'>Could not load observers. Check that the admin code matches Code.gs.</p>"}}
+let obEd=false,OBL=[];
+function obreset(){obEd=false;["ob_u","ob_n","ob_p"].forEach(i=>$(i).value="");$("ob_u").readOnly=false;$("ob_p").placeholder="";$("obb").textContent="Add observer";$("obc").classList.add("hide")}
+function obedit(u){const r=OBL.find(x=>x.username==u);if(!r)return;obEd=true;$("ob_u").value=u;$("ob_u").readOnly=true;$("ob_n").value=r.name;$("ob_p").value="";$("ob_p").placeholder="Leave blank to keep current PIN";$("obb").textContent="Save changes";$("obc").classList.remove("hide");$("ob_n").focus();$("ob_u").scrollIntoView({behavior:"smooth",block:"center"})}
 async function obadd(){const u=$("ob_u").value.trim().toLowerCase(),n=$("ob_n").value.trim(),p=$("ob_p").value;
- if(!/^[a-z0-9._-]{3,20}$/.test(u))return toast("Username: 3 to 20 letters or digits.");if(!n)return toast("Enter the observer's name.");if(!/^\d{4,6}$/.test(p))return toast("PIN must be 4 to 6 digits.");
- try{const j=await post({a:"observer",rec:{username:u,name:n,pinHash:await hp(u,p)}});if(!j.ok)throw 0;toast("Observer saved.");["ob_u","ob_n","ob_p"].forEach(i=>$(i).value="");oblist()}catch(e){toast("Could not save. Check the connection and admin code.")}}
+ if(!/^[a-z0-9._-]{3,20}$/.test(u))return toast("Username: 3 to 20 letters or digits.");if(!n)return toast("Enter the observer's name.");
+ if((p||!obEd)&&!/^\d{4,6}$/.test(p))return toast("PIN must be 4 to 6 digits.");
+ try{const j=await post({a:"observer",rec:{username:u,name:n,pinHash:p?await hp(u,p):""}});if(!j.ok)throw 0;toast(obEd?"Observer updated.":"Observer added.");obreset();oblist()}catch(e){toast("Could not save. Check the connection and admin code.")}}
 async function obdel(u){if(!confirm("Remove observer "+u+"? Their saved forms stay in the sheet."))return;
  try{const j=await post({a:"observerDel",username:u});if(!j.ok)throw 0;oblist()}catch(e){toast("Could not remove.")}}
 async function obAllExp(){try{const d=await adm("action=obsAll");if(!d.ok||!d.rows.length)return toast("No observation forms found.");const h=Object.keys(d.rows[0]);dl([h,...d.rows.map(r=>h.map(k=>r[k]))],"All_Observation_Forms.xlsx")}catch(e){toast("Could not load forms.")}}
