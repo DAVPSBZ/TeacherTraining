@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1b4d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CBP Feedback">
+<title>Feedback System (CBP)</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/img/icon-192.png">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<div id="loader"><div class="ld"><div class="sp"></div><b>Loading feedback portal…</b></div></div>
+
+<div class="shell">
+
+  <!-- top app bar -->
+  <header class="appbar">
+    <span class="brand-ic"><img id="logo" class="d-none" alt=""><i id="logoIc" class="bi bi-mortarboard-fill"></i></span>
+    <div class="brand-t"><b id="brandTitle">Feedback System (CBP)</b><small>Training feedback portal</small></div>
+    <div class="cd-pill d-none" id="miniCd"><i class="bi bi-alarm"></i><span id="miniCdTxt">--</span></div>
+  </header>
+
+  <!-- hero + countdown -->
+  <section class="hero-m reveal">
+    <span class="shape s1"></span><span class="shape s2"></span>
+    <div class="deadline-pill d-none" id="dlPill"><i class="bi bi-hourglass-split"></i><span id="closeLabel"></span></div>
+    <h1>Share your session feedback</h1>
+    <p>Fill your profile once and submit up to four sessions together.</p>
+    <div class="cd" id="countCard" style="display:none">
+      <div class="cd-title"><span><i class="bi bi-alarm"></i> Form closes in</span><span id="cdState"></span></div>
+      <div class="cd-grid">
+        <div class="cd-box"><b id="tD">--</b><span>DAYS</span></div>
+        <div class="cd-box"><b id="tH">--</b><span>HRS</span></div>
+        <div class="cd-box"><b id="tM">--</b><span>MINS</span></div>
+        <div class="cd-box"><b id="tS">--</b><span>SECS</span></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="content" id="content">
+
+    <!-- ================= FORM ================= -->
+    <section id="formView">
+
+      <div class="alert draft-bar d-none align-items-center gap-3 flex-wrap" id="draftBar">
+        <div class="d-flex align-items-center gap-3 w-100">
+          <i class="bi bi-cloud-arrow-down-fill fs-2 text-warning"></i>
+          <div class="flex-grow-1"><b id="draftTitle">Saved draft found</b><div class="small text-muted fw-semibold" id="draftSub"></div></div>
+        </div>
+        <div class="d-flex gap-2 w-100">
+          <button class="btn btn-primary btn-sm flex-grow-1" onclick="resumeDraft()"><i class="bi bi-play-fill me-1"></i>Resume</button>
+          <button class="btn btn-outline-secondary btn-sm flex-grow-1" onclick="discardDraftBar()">Start fresh</button>
+        </div>
+      </div>
+
+      <div class="sc reveal">
+        <div class="sc-head"><span class="step">1</span>
+          <div><h5>Teacher &amp; School Profile</h5><small>Subject and teacher come from attendance records</small></div></div>
+        <div class="sc-body">
+          <div class="fld mb-3">
+            <label class="form-label">School Name <span class="text-danger">*</span></label>
+            <div class="input-group"><span class="input-group-text"><i class="bi bi-building"></i></span><select id="school" class="form-select"></select></div>
+            <div class="invalid-feedback">Select a school</div>
+          </div>
+          <div class="fld mb-3">
+            <label class="form-label">Subject <span class="text-danger">*</span></label>
+            <div class="input-group"><span class="input-group-text"><i class="bi bi-book"></i></span><select id="subject" class="form-select" disabled></select></div>
+            <div class="invalid-feedback">Select a subject</div>
+          </div>
+          <div class="fld mb-3">
+            <label class="form-label">Name of Teacher <span class="text-danger">*</span></label>
+            <div class="input-group"><span class="input-group-text"><i class="bi bi-person-badge"></i></span><select id="teacher" class="form-select" disabled></select></div>
+            <div class="invalid-feedback">Select a teacher</div>
+          </div>
+          <div class="fld mb-3">
+            <label class="form-label">Contact Number <span class="text-danger">*</span></label>
+            <div class="input-group"><span class="input-group-text"><i class="bi bi-telephone"></i></span><input id="contact" class="form-control" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="10-12 digit mobile number"></div>
+            <div class="invalid-feedback">Enter 10-12 digits</div>
+          </div>
+          <div class="fld mb-3">
+            <label class="form-label">Level <span class="text-danger">*</span></label>
+            <div class="input-group"><span class="input-group-text"><i class="bi bi-layers"></i></span><select id="level" class="form-select" disabled></select></div>
+            <div class="invalid-feedback">Select a level</div>
+          </div>
+          <div class="fld">
+            <label class="form-label">Workshop Date <span class="text-danger">*</span></label>
+            <div class="input-group"><span class="input-group-text"><i class="bi bi-calendar-event"></i></span><input id="date" class="form-control" type="date"></div>
+            <div class="invalid-feedback">Pick the workshop date</div>
+          </div>
+          <div id="dupHint" class="alert alert-warning d-none align-items-center gap-2 mt-3 mb-0 py-2" style="border-radius:14px;font-weight:600;font-size:.86rem"></div>
+        </div>
+      </div>
+
+      <div class="sc reveal d1">
+        <div class="sc-head"><span class="step">2</span>
+          <div><h5>Session Feedback</h5><small>Fill one or all four sessions, then submit together</small></div></div>
+        <div class="sc-body">
+          <ul class="nav session-tabs" id="stabs"></ul>
+          <div id="panels"></div>
+        </div>
+      </div>
+
+      <div class="sc reveal d2">
+        <div class="sc-head"><span class="step"><i class="bi bi-list-check"></i></span>
+          <div><h5>Checklist</h5><small>Tap an item to jump to it</small></div></div>
+        <div class="sc-body py-2"><div id="plist"></div></div>
+      </div>
+      <div class="saved-at" id="savedAt"></div>
+    </section>
+
+    <!-- ================= STATUS ================= -->
+    <section id="statusView" class="d-none">
+      <div class="stats mt-1">
+        <div class="stat st-a"><b id="stA">0</b><span>Records</span></div>
+        <div class="stat st-b"><b id="stB">0</b><span>All 4 done</span></div>
+        <div class="stat st-c"><b id="stC">0</b><span>Partly done</span></div>
+      </div>
+      <div class="sc">
+        <div class="sc-head">
+          <div class="flex-grow-1"><h5>Submission status</h5><small>Which teacher submitted which session, by date</small></div>
+          <button class="btn btn-primary btn-sm px-3" onclick="loadStatus()" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        </div>
+        <div class="sc-body pb-3">
+          <select id="fSchool" class="form-select mb-2"></select>
+          <div class="row g-2">
+            <div class="col-5"><input id="fDate" type="date" class="form-control"></div>
+            <div class="col-7"><input id="fText" type="search" class="form-control" placeholder="Search teacher / subject"></div>
+          </div>
+        </div>
+        <table class="table tbl"><colgroup><col style="width:58px"><col><col style="width:34px"><col style="width:34px"><col style="width:34px"><col style="width:34px"></colgroup>
+          <thead id="thead"></thead><tbody id="tbody"></tbody></table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- sticky action bar (form only) -->
+<div class="actionbar fixed-col" id="actionbar">
+  <div class="ring" id="ring"><div class="ring-in" id="ringTxt">0%</div></div>
+  <div class="act-t"><b id="actTitle">No session selected</b><small id="actSub"></small></div>
+  <button class="btn btn-outline-primary btn-save" id="saveBtn" onclick="saveDraftNow()" aria-label="Save draft"><i class="bi bi-cloud-arrow-up"></i></button>
+  <button class="btn btn-primary btn-submit" id="submitBtn" onclick="submitAll()"><i class="bi bi-send-check me-1"></i>Submit</button>
+</div>
+
+<!-- bottom navigation -->
+<nav class="bottomnav fixed-col">
+  <button class="bn active" id="tabForm" onclick="showTab('form')"><i class="bi bi-pencil-square"></i>Form</button>
+  <button class="bn" id="tabView" onclick="showTab('view')"><i class="bi bi-table"></i>Status</button>
+  <button class="bn" id="tabHelp" onclick="openWelcome()"><i class="bi bi-question-circle"></i>Help</button>
+</nav>
+
+<!-- ============ WELCOME SPLASH ============ -->
+<div class="splash" id="welcome">
+  <div class="sp-bg"><span class="b b1"></span><span class="b b2"></span><span class="b b3"></span>
+    <i class="bi bi-mortarboard fl f1"></i><i class="bi bi-journal-check fl f2"></i><i class="bi bi-stars fl f3"></i><i class="bi bi-pencil fl f4"></i><i class="bi bi-star fl f5"></i></div>
+  <div class="sp-wrap">
+    <div class="sp-logo"><img class="brandimg" alt="Logo" onerror="this.style.display='none'"></div>
+    <div class="sp-kicker">Welcome to the</div>
+    <h1 class="sp-title" id="spTitle">Feedback System (CBP)</h1>
+    <p class="sp-sub">Share your experience of every training session. It takes only a few minutes and you can submit all four sessions together.</p>
+    <div class="sp-dl d-none" id="spDl"></div>
+
+    <h3 class="sp-h"><i class="bi bi-lightbulb-fill"></i>Good to know</h3>
+    <div class="know-grid">
+      <div class="know" style="--i:1"><div class="ic"><i class="bi bi-shield-lock"></i></div><b>Submit once</b><span>Each school, subject, date and session can be submitted only once. Submitted sessions are locked.</span></div>
+      <div class="know" style="--i:2"><div class="ic"><i class="bi bi-copy"></i></div><b>Copy from Session 1</b><span>Use <b style="display:inline">Copy options from Session 1</b> to save time on ratings.</span></div>
+      <div class="know" style="--i:3"><div class="ic"><i class="bi bi-toggle-off"></i></div><b>Skip a session</b><span>Switch a session off with <b style="display:inline">Include</b> if you did not attend it.</span></div>
+      <div class="know" style="--i:4"><div class="ic"><i class="bi bi-table"></i></div><b>Check View Status</b><span>See what is already submitted, by date and teacher.</span></div>
+      <div class="know" style="--i:5"><div class="ic"><i class="bi bi-cloud-arrow-up"></i></div><b>Save &amp; continue later</b><span>Tap the cloud button to save a draft, then choose <b style="display:inline">Resume</b> when you return.</span></div>
+      <div class="know" style="--i:6"><div class="ic"><i class="bi bi-alarm"></i></div><b>Mind the deadline</b><span>The form closes automatically at the closing date in the countdown.</span></div>
+      <div class="know" style="--i:7"><div class="ic"><i class="bi bi-arrow-repeat"></i></div><b>Refresh is safe</b><span>Work is auto-saved on this phone. After submitting, a refresh shows your confirmation again.</span></div>
+      <div class="know" style="--i:8"><div class="ic"><i class="bi bi-ui-checks"></i></div><b>All fields required</b><span>Complete every field of each included session. Contact must be 10-12 digits.</span></div>
+    </div>
+
+    <h3 class="sp-h"><i class="bi bi-signpost-split-fill"></i>How to use</h3>
+    <div class="steps">
+      <div class="stp" style="--i:1"><div class="n">1</div><div><b>Fill the profile</b><span>Choose School, then Subject, then Teacher. Contact and Level fill in from the attendance record.</span></div></div>
+      <div class="stp" style="--i:2"><div class="n">2</div><div><b>Pick the workshop date</b><span>Sessions already submitted for that date are locked automatically.</span></div></div>
+      <div class="stp" style="--i:3"><div class="n">3</div><div><b>Open each session tab</b><span>Complete the session details, tap the ratings and add your observations.</span></div></div>
+      <div class="stp" style="--i:4"><div class="n">4</div><div><b>Save if you need a break</b><span>Tap the cloud button. Choose the same school, subject, teacher and date later to resume.</span></div></div>
+      <div class="stp" style="--i:5"><div class="n">5</div><div><b>Submit together</b><span>Tap <b style="display:inline">Submit</b> once to send every included session at the same time.</span></div></div>
+      <div class="stp" style="--i:6"><div class="n">6</div><div><b>Keep your reference</b><span>The confirmation screen shows your reference number. Verify it in the Status tab.</span></div></div>
+    </div>
+
+    <div class="sp-cta">
+      <button class="btn btn-amber btn-go" onclick="closeWelcome()"><i class="bi bi-rocket-takeoff me-2"></i>Get started</button>
+      <div><label class="sp-hide"><input type="checkbox" id="spHide" class="form-check-input m-0"> Don't show this intro again on this phone</label></div>
+      <div class="small mt-1" style="color:#9fb2f5">Reopen this guide anytime from the <b>Help</b> tab.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONFIRMATION SPLASH ============ -->
+<div class="splash done" id="receipt">
+  <div class="sp-bg"><span class="b b1"></span><span class="b b2"></span><span class="b b3"></span>
+    <i class="bi bi-stars fl f1"></i><i class="bi bi-trophy fl f2"></i><i class="bi bi-heart fl f3"></i><i class="bi bi-star fl f4"></i><i class="bi bi-emoji-smile fl f5"></i></div>
+  <div class="sp-wrap">
+    <div class="sp-logo sm"><img class="brandimg" alt="Logo" onerror="this.style.display='none'"></div>
+    <svg class="ck big" id="rcCk" viewBox="0 0 52 52"><circle cx="26" cy="26" r="25"/><path d="M14 27l8 8 16-17"/></svg>
+    <div class="sp-kicker mt-3">Submission complete</div>
+    <h1 class="sp-title">Thank you!</h1>
+    <p class="sp-sub">Your feedback has been submitted and saved successfully.</p>
+    <div class="ticket">
+      <div class="tk-top"><div><small>Reference no.</small><b id="rcRef">CBP-0000</b></div><img class="brandimg" alt="" onerror="this.style.display='none'"></div>
+      <div class="tk-body" id="rcBody"></div>
+      <div class="tk-sess" id="rcSess"></div>
+    </div>
+    <p class="tk-note"><i class="bi bi-info-circle me-1"></i>You can safely refresh. This confirmation stays until you choose what to do next.</p>
+    <div class="rc-btns">
+      <button class="btn btn-amber btn-lg" onclick="receiptNew()"><i class="bi bi-plus-circle me-2"></i>Submit another</button>
+      <button class="btn btn-outline-light btn-lg" onclick="receiptBack()"><i class="bi bi-pencil-square me-2"></i>Add remaining sessions</button>
+      <button class="btn btn-outline-light btn-lg" onclick="receiptStatus()"><i class="bi bi-table me-2"></i>View status</button>
+    </div>
+  </div>
+</div>
+
+<!-- closed modal -->
+<div class="modal fade" id="closedModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content text-center p-4">
+    <div class="display-3 text-danger"><i class="bi bi-alarm"></i></div>
+    <h4 class="fw-bold">Form closed</h4>
+    <p class="text-muted fw-semibold mb-0">The closing date has passed, so feedback can no longer be submitted.</p>
+  </div></div>
+</div>
+
+<div class="toast-container position-fixed top-0 p-3" id="toasts"></div>
+<canvas id="confetti"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
