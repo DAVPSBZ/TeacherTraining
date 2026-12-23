@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17255a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Training Sheets">
-<title>Training Sheet Generator</title>
+<title>DAV In-House Training Organiser </title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
@@ -264,6 +264,23 @@ body.kb .tabs,body.kb #fab{display:none}
 }
 @media(max-height:680px){#splash .sp-core{transform:scale(.78);margin:-14px 0}.sp-chips{display:none}}
 @media print{#fab{display:none!important}#pv{overflow:visible!important}}
+/* ===== mobile-first app layout ===== */
+html{background:#cfd5e6;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{max-width:480px;margin:0 auto;position:relative;z-index:0;overflow-x:hidden;box-shadow:0 0 50px rgba(20,30,70,.22);padding-bottom:env(safe-area-inset-bottom)}
+.top{padding-top:calc(12px + env(safe-area-inset-top))}
+main{padding:12px 12px calc(120px + env(safe-area-inset-bottom))}
+.g{grid-template-columns:1fr!important}.kpis{grid-template-columns:repeat(2,1fr)!important}
+.card{padding:16px}.hero h2{font-size:24px}
+input,select,textarea{font-size:16px;min-height:48px}textarea{min-height:84px}
+.btn{min-height:50px;font-size:16px}.row .btn{min-width:calc(50% - 4px)}
+.seg button{min-height:48px}.ar{padding:14px}.hit{padding:12px 0}.hit .btn{min-height:44px}
+button,.ar,.hit,.tabs button,select{touch-action:manipulation}
+.btn:hover,.kp:hover{transform:none}
+.tabs{max-width:460px;bottom:calc(10px + env(safe-area-inset-bottom))}
+.tabs button{min-height:54px;font-size:11.5px}
+#toast{bottom:calc(98px + env(safe-area-inset-bottom));width:max-content}
+@media(max-height:680px){.sp-core{width:150px;height:150px}#splash .sp-core img{width:84px}.sp-chips{margin:8px 0}.sp-clk svg{width:48px;height:48px}#splash h1{font-size:22px;margin-top:12px}}
+@media print{html{background:#fff!important}body{max-width:none!important;box-shadow:none!important;padding:0!important;position:static!important}}
 </style>
 </head>
 <body data-t="2">
@@ -392,7 +409,7 @@ function gate(n){if(ADM)return"";const[k,nm]=MOD[n],w=SCH[k];if(!w||!w[0]||!w[1]
  if(t<w[0])return`<h2>🕒 ${nm} portal not open yet</h2><p>This portal opens on <b>${fd(w[0])}</b> and closes on <b>${fd(w[1])}</b>.</p>`;
  if(t>w[1])return`<h2>⛔ ${nm} portal closed</h2><p>This portal closed on <b>${fd(w[1])}</b>. Please contact the admin if it needs to be reopened.</p>`;return""}
 function dgate(){const g=gate(2);$("dcl").innerHTML=g;$("dcl").classList.toggle("hide",!g);$("cimp").classList.toggle("hide",!!g)}
-function tab(n){document.body.dataset.t=n;document.body.style.setProperty("--i",{2:0,1:1,3:2,4:3}[n]);heroUp(n);for(let i=1;i<=4;i++){$("p"+i).classList.toggle("hide",i!=n);$("t"+i).classList.toggle("on",i==n)}
+function tab(n){document.body.dataset.t=n;document.querySelector("meta[name=theme-color]").content={1:"#8a1c2b",2:"#17255a",3:"#1b6b45",4:"#a35200"}[n];document.body.style.setProperty("--i",{2:0,1:1,3:2,4:3}[n]);heroUp(n);for(let i=1;i<=4;i++){$("p"+i).classList.toggle("hide",i!=n);$("t"+i).classList.toggle("on",i==n)}
  $("pv").classList.toggle("hide",n==2||n==3);$("pv").innerHTML="";$("fab").classList.add("hide");const g=n==2?"":gate(n);$("cl").innerHTML=g;$("cl").classList.toggle("hide",!g);
  if(g){$("p"+n).classList.add("hide");$("pv").classList.add("hide")}else{if(n==2)dgate();if(n==3)aInit();if(n==4)oInit()}scrollTo(0,0)}
 const schools=()=>{const m=new Map();data.forEach(r=>{if(r.n||r.c)m.set((r.n+" ("+r.c+")").trim(),r.c)});return[...m.entries()].sort((a,b)=>a[1].localeCompare(b[1])).map(x=>x[0])};
@@ -449,7 +466,7 @@ function gen(){
  $("pv").innerHTML=out||"<p style='text-align:center'>No matching data.</p>";fit();
  $("pv").scrollIntoView({behavior:"smooth"});toast("Report ready. Use Print / Save as PDF.");
 }
-function fit(){const v=$("pv");v.style.zoom=v.dataset.full=="1"?1:Math.min(1,(document.documentElement.clientWidth-12)/794);$("fab").classList.toggle("hide",!v.querySelector(".sheet")||v.classList.contains("hide"))}
+function fit(){const v=$("pv");v.style.zoom=v.dataset.full=="1"?1:Math.min(1,(Math.min(document.documentElement.clientWidth,480)-12)/794);$("fab").classList.toggle("hide",!v.querySelector(".sheet")||v.classList.contains("hide"))}
 function zoomT(){const v=$("pv");v.dataset.full=v.dataset.full=="1"?"0":"1";fit()}
 addEventListener("resize",fit);
 /* ---------- import / export ---------- */
@@ -664,7 +681,7 @@ function oprint(){
  <div class="sheet ob">${sec(1)}${sec(2)}${sec(3)}<p style="margin-top:16px"><b>Overall Remarks</b> ${esc(F.of_rem)||"______________________________________________"}</p>
  <div class="osg">Signature : ______________________________<br>Name of the Subject Coordinator : <u>&nbsp;${esc(F.of_sn)||"______________________________"}&nbsp;</u></div><div class="pg"><span>Page - 2</span></div></div>`;
  fit();$("pv").scrollIntoView();setTimeout(()=>window.print(),400)}
-document.querySelectorAll(".lg").forEach(i=>i.src=LOGO);
+document.querySelectorAll(".lg").forEach(i=>i.src=LOGO);document.head.insertAdjacentHTML("beforeend",'<link rel="apple-touch-icon" href="'+LOGO+'">');
 refresh();IDS.forEach(i=>{if(S[i]!=null)$(i).value=S[i]});oth();$("e_d").innerHTML="<option></option>"+DESIG.map(x=>`<option>${x}</option>`).join("");$("e_a").innerHTML="<option></option>"+NAT.map(x=>`<option>${x}</option>`).join("");tab(2);setSync(apiU()?"ok":"off");
 $("api").addEventListener("change",()=>sync());addEventListener("online",flush);setInterval(()=>{if(!document.hidden)flush()},30000);if(apiU())sync(true);
 
