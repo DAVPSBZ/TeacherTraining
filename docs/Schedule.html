@@ -144,7 +144,7 @@ header{background-size:200% 200%;animation:flow 8s ease infinite alternate}
           <label>Number of days<input id="days" type="number" inputmode="numeric" min="1" max="60" required></label>
         </div>
       </fieldset>
-      <fieldset><legend>📄 Documents</legend>
+      <fieldset><legend>📄View Uploded</legend>
         <div id="types"></div>
         <div id="files"></div>
       </fieldset>
@@ -162,7 +162,7 @@ header{background-size:200% 200%;animation:flow 8s ease infinite alternate}
   <button id="tabUp" class="on" onclick="show('up')">⬆️ Upload</button>
   <button id="tabView" onclick="show('view')">📚 Documents</button>
 </nav>
-<script>const API_URL = 'https://script.google.com/macros/s/AKfycbwcU-uhcunApzjPFjBr2UO0FLn6vdracciErKl07d2Gj7D5QlkyxauGUlz5-tpj2wUxlQ/exec';
+<script>const API_URL = 'https://script.google.com/macros/s/AKfycbxWJnwhr31bFibYEHQhK1tRmBfKfhBkCZSa57U3_3ug11P01ADRG3a2L91H0UufukqwRA/exec';
 const $ = id => document.getElementById(id);
 let data, docs = [], offset = 0;
 function run() {
