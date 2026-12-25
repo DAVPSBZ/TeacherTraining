@@ -55,19 +55,66 @@ nav{position:fixed;z-index:10;left:12px;right:12px;bottom:calc(12px + env(safe-a
 nav button{flex:1;background:none;color:var(--ink)}
 nav button.on{background:var(--navy);color:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#splash{justify-content:flex-start;overflow:auto;padding:28px 14px}
+#splash>*{flex-shrink:0}
+#splash h3{margin:18px 0 0}
+.box{width:100%;max-width:520px;background:#fff;color:var(--ink);border-radius:20px;padding:14px 16px;margin:8px 0;text-align:left;animation:up .6s both}
+.box h4{margin:0 0 8px;font-size:1.15rem;color:var(--navy)}
+.box ol{margin:0;padding-left:22px}
+.box li{margin-bottom:8px;animation:up .5s both}
+.box li:nth-child(2){animation-delay:.1s}.box li:nth-child(3){animation-delay:.2s}.box li:nth-child(4){animation-delay:.3s}.box li:nth-child(n+5){animation-delay:.4s}
+.box .bar{background:var(--line)}
+#go{width:100%;max-width:520px;background:var(--gold);color:var(--navy);position:sticky;bottom:0;font-size:1.2rem}
+#help{min-height:38px;padding:0 16px;margin-top:10px;background:#fff2;color:#fff}
+.date{border-top:1px solid var(--line);padding:8px 0}
+.count{display:block;font-weight:800;color:var(--red);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.pick{display:flex;gap:12px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:0 0 10px;transition:.25s}
+.pick input{width:24px;min-height:24px;margin:0;accent-color:var(--red);flex:none}
+.pick:has(:checked){border-color:var(--red);background:#fff3f5;transform:scale(1.02)}
+.pick.off{opacity:.6}
+.drop{margin-top:10px;animation:up .4s both}
+fieldset{animation:up .6s both}
+header{background-size:200% 200%;animation:flow 8s ease infinite alternate}
+#done{position:fixed;inset:0;z-index:30;background:#14245ccc;display:flex;align-items:center;justify-content:center;padding:20px}
+#done>div{background:#fff;border-radius:24px;padding:24px;text-align:center;width:100%;max-width:420px;overflow-wrap:anywhere;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+#done svg{width:100px;fill:none;stroke:#178a4a;stroke-width:4;stroke-linecap:round}
+#done circle,#done path{stroke-dasharray:160;stroke-dashoffset:160;animation:draw .8s forwards}
+#done path{animation-delay:.5s}
+#done ul{text-align:left;padding-left:20px}
+#done button{width:100%;background:var(--navy);color:#fff}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes flow{to{background-position:100% 100%}}
+@media(prefers-reduced-motion:reduce){#done circle,#done path{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
 <div id="splash">
   <img src="https://davrecruit.davcmc.in/CBT/Logo.png" alt="DAV logo">
   <h3>DAV PUBLIC SCHOOL<br>BIHAR ZONE - J</h3>
-  <p id="splashText">Loading…</p>
-  <div class="bar"></div>
+  <p>Workshop Schedule &amp; Working Paper</p>
+  <div class="box"><h4>🗓 Form opening and closing</h4><div id="dates"><p id="splashText">Loading dates…</p><div class="bar"></div></div></div>
+  <div class="box"><h4>📘 How to upload, step by step</h4><ol>
+    <li><b>Keep files ready.</b> One Word file (.doc or .docx, up to 10 MB) for each document type.</li>
+    <li><b>Enter your details.</b> Type your name, then choose Subject and Level.</li>
+    <li><b>Fill training details.</b> Choose Session and Training Phase, pick a start date (today or later) and enter the number of days.</li>
+    <li><b>Tick document types.</b> An upload box appears for each tick.</li>
+    <li><b>Choose files.</b> Tap each box and select the matching file.</li>
+    <li><b>Press Upload.</b> Keep the page open until the green tick appears.</li>
+    <li><b>Check your files.</b> Open the Documents tab to download PDF or Word.</li>
+  </ol><p>Only one file is accepted for each Subject, Level and Document type.</p></div>
+  <button id="go" disabled onclick="$('splash').hidden=true">Please wait…</button>
 </div>
+<div id="done" hidden role="dialog" aria-modal="true"><div>
+  <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27l8 8 16-17"/></svg>
+  <h3>Uploaded successfully!</h3><ul id="doneList"></ul>
+  <button onclick="$('done').hidden=true">OK</button>
+</div></div>
 <header>
   <img src="https://davrecruit.davcmc.in/CBT/Logo.png" alt="DAV logo">
   <h1>DAV PUBLIC SCHOOL<br>BIHAR ZONE - J</h1>
-  <p>Workshop Schedule &amp; Working Paper</p>
+  <p>Workshop Schedule &amp; Working Paper</p><br>
+  <button id="help" type="button" onclick="$('splash').hidden=false">❓ How to use</button>
 </header>
 <main>
   <section id="up">
@@ -79,17 +126,15 @@ nav button.on{background:var(--navy);color:#fff}
       </fieldset>
       <fieldset><legend>📅 Training</legend>
         <label>Session<select id="session" required></select></label>
+        <label>Training phase<select id="phase" required></select></label>
         <div class="two">
           <label>Start date<input id="start" type="date" required></label>
           <label>Number of days<input id="days" type="number" inputmode="numeric" min="1" max="60" required></label>
         </div>
       </fieldset>
-      <fieldset><legend>📄 Document</legend>
-        <label>Document type<select id="type" required onchange="deadline()"></select></label>
-        <p id="due"></p>
-        <div class="drop"><b id="fileName">Tap to choose a Word file</b>.doc or .docx, up to 10 MB
-          <input id="file" type="file" accept=".doc,.docx" required aria-label="Word file" onchange="$('fileName').textContent=this.files[0]?this.files[0].name:'Tap to choose a Word file'">
-        </div>
+      <fieldset><legend>📄 Documents</legend>
+        <div id="types"></div>
+        <div id="files"></div>
       </fieldset>
       <button id="btn">Upload document</button>
       <p id="msg" role="status"></p>
@@ -105,12 +150,9 @@ nav button.on{background:var(--navy);color:#fff}
   <button id="tabUp" class="on" onclick="show('up')">⬆️ Upload</button>
   <button id="tabView" onclick="show('view')">📚 Documents</button>
 </nav>
-<script>
+<script>const API_URL = 'https://script.google.com/macros/s/AKfycbwcU-uhcunApzjPFjBr2UO0FLn6vdracciErKl07d2Gj7D5QlkyxauGUlz5-tpj2wUxlQ/exec';
 const $ = id => document.getElementById(id);
-let data, docs = [];
-const started = Date.now();
-// Paste your Apps Script web app URL (ends with /exec)
-const API_URL = 'https://script.google.com/macros/s/AKfycbzkzrCYen4hB3bur4EQLsjUvTOQc8cFucjxRMogOr5PHI0lR9XUzJB_UvCBm8cVa1s0jg/exec';
+let data, docs = [], offset = 0;
 function run() {
   let ok = () => {}, bad = () => {};
   const api = {
@@ -130,47 +172,120 @@ function fill(el, items) {
   el.replaceChildren(new Option('Select', ''), ...items.map(v => new Option(v, v)));
 }
 function say(el, text, cls) { $(el).textContent = text; $(el).className = cls || ''; }
+function make(tag, props, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids);
+  return e;
+}
+const now = () => Date.now() + offset;
+const isOpen = t => (!t.opens || now() >= t.opens) && (!t.closes || now() <= t.closes);
 
-run().withSuccessHandler(d => {
-  data = d;
-  fill($('subject'), Object.keys(d.subjects));
-  fill($('level'), []);
-  fill($('type'), d.docTypes.map(t => t.name));
-  fill($('session'), d.sessions);
-  setTimeout(() => {
-    $('splash').style.opacity = 0;
-    setTimeout(() => $('splash').hidden = true, 400);
-    $('splash').style.pointerEvents = 'none';
-  }, Math.max(0, 1500 - (Date.now() - started)));
-}).withFailureHandler(e => say('splashText', 'Could not load: ' + e.message + ' Reload the page.'))
-  .getInitData();
+function countText(t) {
+  if (t.closes && now() > t.closes) return '🔒 Closed';
+  const wait = t.opens && now() < t.opens;
+  const target = wait ? t.opens : t.closes;
+  if (!target) return 'Open now';
+  const s = Math.floor((target - now()) / 1000);
+  return (wait ? '⏳ Opens in ' : '⏰ Closes in ') + Math.floor(s / 86400) + 'd ' +
+    Math.floor(s / 3600) % 24 + 'h ' + Math.floor(s / 60) % 60 + 'm ' + s % 60 + 's';
+}
+const counter = t => {
+  const e = make('span', { className: 'count', textContent: countText(t) });
+  e.info = t;
+  return e;
+};
+const dateText = t => 'Opens: ' + (t.openText || 'now') + ' | Closes: ' + (t.closeText || 'no last date');
+
+function tick() {
+  document.querySelectorAll('.count').forEach(e => e.textContent = countText(e.info));
+  document.querySelectorAll('#types input').forEach(box => {
+    const open = isOpen(box.info);
+    box.disabled = !open || $('btn').busy;
+    box.parentNode.classList.toggle('off', !open);
+    if (!open && box.checked) { box.checked = false; boxes(); }
+  });
+}
+
+function boxes() {
+  const picked = [...document.querySelectorAll('#types input:checked')].map(b => b.value);
+  const old = {};
+  [...$('files').children].forEach(d => old[d.dataset.type] = d);
+  $('files').replaceChildren(...picked.map(name => {
+    if (old[name]) return old[name];
+    const title = make('b', { textContent: '📎 ' + name });
+    const hint = make('span', { textContent: 'Tap to choose a Word file' });
+    const input = make('input', { type: 'file', accept: '.doc,.docx', required: true });
+    input.setAttribute('aria-label', name + ' file');
+    input.onchange = () => hint.textContent = input.files[0] ? input.files[0].name : 'Tap to choose a Word file';
+    const drop = make('div', { className: 'drop' }, title, hint, input);
+    drop.dataset.type = name;
+    return drop;
+  }));
+  $('btn').textContent = picked.length ? 'Upload ' + picked.length + ' document(s)' : 'Upload document';
+}
 
 function levels() { fill($('level'), data.subjects[$('subject').value] || []); }
 
-function deadline() {
-  const t = data.docTypes.find(x => x.name === $('type').value);
-  $('btn').disabled = !!t && !t.open;
-  if (!t || !t.deadline) return say('due', '');
-  say('due', (t.open ? 'Last date to upload: ' : 'Uploads closed. Last date was ') + t.deadline, t.open ? 'good' : 'bad');
-}
+run().withSuccessHandler(d => {
+  data = d;
+  offset = d.now - Date.now();
+  fill($('subject'), Object.keys(d.subjects));
+  fill($('level'), []);
+  fill($('session'), d.sessions);
+  fill($('phase'), d.phases);
+  $('start').min = d.today;
+  $('dates').replaceChildren(...d.docTypes.map(t => make('div', { className: 'date' },
+    make('b', { textContent: t.name }), make('div', { textContent: dateText(t) }), counter(t))));
+  $('types').replaceChildren(...d.docTypes.map(t => {
+    const box = make('input', { type: 'checkbox', value: t.name, onchange: boxes });
+    box.info = t;
+    return make('label', { className: 'pick' }, box,
+      make('div', {}, make('b', { textContent: t.name }), make('div', { textContent: dateText(t) }), counter(t)));
+  }));
+  tick();
+  setInterval(tick, 1000);
+  $('go').disabled = false;
+  $('go').textContent = 'Start ➜';
+}).withFailureHandler(e => say('splashText', 'Could not load: ' + e.message + ' Reload the page.'))
+  .getInitData();
 
-function send(e) {
+const read = file => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result.split(',')[1]);
+  r.onerror = () => rej(new Error('Could not read the file.'));
+  r.readAsDataURL(file);
+});
+
+async function send(e) {
   e.preventDefault();
-  const file = $('file').files[0];
-  if (file.size > data.maxMb * 1048576) return say('msg', 'Choose a file under ' + data.maxMb + ' MB.', 'bad');
-  $('btn').disabled = true;
-  say('msg', 'Uploading…');
-  const fail = err => { $('btn').disabled = false; say('msg', err.message, 'bad'); };
-  const reader = new FileReader();
-  reader.onerror = () => fail(new Error('Could not read the file.'));
-  reader.onload = () => {
-    const f = { fileName: file.name, data: reader.result.split(',')[1] };
-    ['teacher','subject','level','type','session','start','days'].forEach(k => f[k] = $(k).value);
-    run().withSuccessHandler(text => {
-      $('form').reset(); $('fileName').textContent = 'Tap to choose a Word file'; fill($('level'), []); deadline(); say('msg', text, 'good');
-    }).withFailureHandler(fail).uploadDocument(f);
-  };
-  reader.readAsDataURL(file);
+  const drops = [...$('files').children];
+  if (!drops.length) return say('msg', 'Tick at least one document type.', 'bad');
+  if (drops.some(d => d.querySelector('input').files[0].size > data.maxMb * 1048576))
+    return say('msg', 'Each file must be under ' + data.maxMb + ' MB.', 'bad');
+  const common = {};
+  ['teacher','subject','level','session','phase','start','days'].forEach(k => common[k] = $(k).value);
+  const saved = [], failed = [];
+  $('btn').busy = $('btn').disabled = true;
+  tick();
+  for (const [i, drop] of drops.entries()) {
+    const type = drop.dataset.type, file = drop.querySelector('input').files[0];
+    say('msg', 'Uploading ' + (i + 1) + ' of ' + drops.length + ': ' + type + '…');
+    try {
+      const body = { ...common, type, fileName: file.name, data: await read(file) };
+      saved.push(await new Promise((ok, bad) =>
+        run().withSuccessHandler(ok).withFailureHandler(bad).uploadDocument(body)));
+      [...document.querySelectorAll('#types input')].find(b => b.value === type).checked = false;
+    } catch (err) { failed.push(type + ': ' + err.message); }
+  }
+  $('btn').busy = $('btn').disabled = false;
+  boxes();
+  tick();
+  say('msg', failed.join(' | '), failed.length ? 'bad' : '');
+  if (!failed.length) $('form').reset();
+  if (saved.length) {
+    $('doneList').replaceChildren(...saved.map(n => make('li', { textContent: n })));
+    $('done').hidden = false;
+  }
 }
 
 function show(tab) {
@@ -196,7 +311,7 @@ function render() {
       b.onclick = () => download(d.id, kind, b);
       row.append(b);
     });
-    card.append(el('span', d.type, 'tag'), el('h4', d.subject + ' (' + d.level + ')'), el('p', d.teacher),
+    card.append(el('span', d.type, 'tag'), el('h4', d.subject + ' (' + d.level + ')'), el('p', d.teacher), el('p', d.phase),
       el('p', 'Session ' + d.session + ', starts ' + d.start.split('-').reverse().join('-') + ', days: ' + d.days), row);
     return card;
   }));
