@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAV Bihar Zone J - Workshop Uploads</title>
+<link rel="icon" href="https://davrecruit.davcmc.in/CBT/Logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#12305b;--red:#9b1c31;--paper:#fff;--bg:#eef2f7;--line:#cbd5e3;--ink:#1c2533}
+*{box-sizing:border-box}
+body{margin:0;font-family:Mukta,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+#splash{position:fixed;inset:0;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:9;transition:opacity .4s}
+#splash img{width:130px;background:#fff;border-radius:50%;padding:8px}
+header{background:var(--paper);border-bottom:5px double var(--red);text-align:center;padding:14px}
+header img{width:76px}
+h1{margin:4px 0 0;color:var(--navy);font-size:clamp(1.15rem,4vw,1.8rem);font-weight:800;line-height:1.25}
+h2{margin:0;color:var(--red);font-size:1.05rem;font-weight:600}
+main{max-width:960px;margin:20px auto;padding:0 12px}
+nav button{border:0;background:#dbe3ee;padding:10px 20px;border-radius:8px 8px 0 0}
+nav button.on{background:var(--navy);color:#fff}
+section{background:var(--paper);border-top:3px solid var(--navy);padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+label{display:block;font-weight:600}
+input,select{width:100%;margin-top:4px;padding:9px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
+button{font:inherit;font-weight:600;cursor:pointer}
+.primary{margin-top:18px;background:var(--red);color:#fff;border:0;border-radius:6px;padding:11px 28px}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #e0a100}
+#due,#msg{margin:14px 0 0;font-weight:600}
+.bad{color:var(--red)}.good{color:#136c3a}
+.scroll{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}
+th{background:var(--bg)}
+td button{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:5px;margin-right:6px;padding:2px 10px}
+</style>
+</head>
+<body>
+<div id="splash">
+  <img src="https://davrecruit.davcmc.in/CBT/Logo.png" alt="DAV logo">
+  <h3>DAV PUBLIC SCHOOL<br>BIHAR ZONE - J</h3>
+  <p id="splashText">Loading…</p>
+</div>
+
+<header>
+  <img src="https://davrecruit.davcmc.in/CBT/Logo.png" alt="DAV logo">
+  <h1>DAV PUBLIC SCHOOL BIHAR ZONE - J</h1>
+  <h2>Workshop Schedule &amp; Working Paper</h2>
+</header>
+
+<main>
+  <nav>
+    <button id="tabUp" class="on" onclick="show('up')">Upload</button>
+    <button id="tabView" onclick="show('view')">View documents</button>
+  </nav>
+
+  <section id="up">
+    <form id="form" onsubmit="send(event)">
+      <div class="grid">
+        <label>Teacher name<input id="teacher" required maxlength="80"></label>
+        <label>Subject<select id="subject" required onchange="levels()"></select></label>
+        <label>Level<select id="level" required></select></label>
+        <label>Document type<select id="type" required onchange="deadline()"></select></label>
+        <label>Session<select id="session" required></select></label>
+        <label>Training start date<input id="start" type="date" required></label>
+        <label>Number of days<input id="days" type="number" min="1" max="60" required></label>
+        <label>Word file (.doc or .docx)<input id="file" type="file" accept=".doc,.docx" required></label>
+      </div>
+      <p id="due"></p>
+      <button class="primary" id="btn">Upload document</button>
+      <p id="msg" role="status"></p>
+    </form>
+  </section>
+
+  <section id="view" hidden>
+    <input id="search" placeholder="Search by teacher, subject, level or type" oninput="render()">
+    <p id="viewMsg" role="status"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>Teacher</th><th>Subject</th><th>Level</th><th>Document type</th><th>Session</th><th>Start date</th><th>Days</th><th>Download</th></tr></thead>
+      <tbody id="list"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let data, docs = [];
+const started = Date.now();
+// Paste your Apps Script web app URL (ends with /exec)
+const API_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+function run() {
+  let ok = () => {}, bad = () => {};
+  const api = {
+    withSuccessHandler(f) { ok = f; return api; },
+    withFailureHandler(f) { bad = f; return api; }
+  };
+  ['getInitData', 'getDocuments', 'uploadDocument', 'downloadFile'].forEach(fn => {
+    api[fn] = (...args) => fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn, args }) })
+      .then(r => r.json())
+      .then(j => { if (j.error) throw new Error(j.error); return j.result; })
+      .then(ok, bad);
+  });
+  return api;
+}
+
+function fill(el, items) {
+  el.replaceChildren(new Option('Select', ''), ...items.map(v => new Option(v, v)));
+}
+function say(el, text, cls) { $(el).textContent = text; $(el).className = cls || ''; }
+
+run().withSuccessHandler(d => {
+  data = d;
+  fill($('subject'), Object.keys(d.subjects));
+  fill($('level'), []);
+  fill($('type'), d.docTypes.map(t => t.name));
+  fill($('session'), d.sessions);
+  setTimeout(() => {
+    $('splash').style.opacity = 0;
+    setTimeout(() => $('splash').hidden = true, 400);
+    $('splash').style.pointerEvents = 'none';
+  }, Math.max(0, 1500 - (Date.now() - started)));
+}).withFailureHandler(e => say('splashText', 'Could not load: ' + e.message + ' Reload the page.'))
+  .getInitData();
+
+function levels() { fill($('level'), data.subjects[$('subject').value] || []); }
+
+function deadline() {
+  const t = data.docTypes.find(x => x.name === $('type').value);
+  $('btn').disabled = !!t && !t.open;
+  if (!t || !t.deadline) return say('due', '');
+  say('due', (t.open ? 'Last date to upload: ' : 'Uploads closed. Last date was ') + t.deadline, t.open ? 'good' : 'bad');
+}
+
+function send(e) {
+  e.preventDefault();
+  const file = $('file').files[0];
+  if (file.size > data.maxMb * 1048576) return say('msg', 'Choose a file under ' + data.maxMb + ' MB.', 'bad');
+  $('btn').disabled = true;
+  say('msg', 'Uploading…');
+  const fail = err => { $('btn').disabled = false; say('msg', err.message, 'bad'); };
+  const reader = new FileReader();
+  reader.onerror = () => fail(new Error('Could not read the file.'));
+  reader.onload = () => {
+    const f = { fileName: file.name, data: reader.result.split(',')[1] };
+    ['teacher','subject','level','type','session','start','days'].forEach(k => f[k] = $(k).value);
+    run().withSuccessHandler(text => {
+      $('form').reset(); fill($('level'), []); deadline(); say('msg', text, 'good');
+    }).withFailureHandler(fail).uploadDocument(f);
+  };
+  reader.readAsDataURL(file);
+}
+
+function show(tab) {
+  $('up').hidden = tab !== 'up';
+  $('view').hidden = tab !== 'view';
+  $('tabUp').className = tab === 'up' ? 'on' : '';
+  $('tabView').className = tab === 'view' ? 'on' : '';
+  if (tab !== 'view') return;
+  say('viewMsg', 'Loading documents…');
+  run().withSuccessHandler(d => { docs = d; say('viewMsg', ''); render(); })
+    .withFailureHandler(e => say('viewMsg', e.message, 'bad')).getDocuments();
+}
+
+function render() {
+  const q = $('search').value.toLowerCase();
+  const found = docs.filter(d => [d.teacher, d.subject, d.level, d.type].join(' ').toLowerCase().includes(q));
+  $('list').replaceChildren(...found.map(d => {
+    const tr = document.createElement('tr');
+    [d.teacher, d.subject, d.level, d.type, d.session, d.start.split('-').reverse().join('-'), d.days]
+      .forEach(v => tr.insertCell().textContent = v);
+    const cell = tr.insertCell();
+    ['pdf', 'doc'].forEach(kind => {
+      const b = document.createElement('button');
+      b.textContent = kind.toUpperCase();
+      b.onclick = () => download(d.id, kind, b);
+      cell.append(b);
+    });
+    return tr;
+  }));
+  if (!found.length) say('viewMsg', docs.length ? 'No documents match your search.' : 'No documents yet. Add one from the Upload tab.');
+  else say('viewMsg', '');
+}
+
+function download(id, kind, button) {
+  button.disabled = true;
+  run().withSuccessHandler(f => {
+    const bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bytes], { type: f.mime }));
+    a.download = f.name;
+    document.body.append(a); a.click(); a.remove();
+    button.disabled = false;
+  }).withFailureHandler(e => { button.disabled = false; say('viewMsg', e.message, 'bad'); })
+    .downloadFile(id, kind);
+}
+</script>
+</body>
+</html>
