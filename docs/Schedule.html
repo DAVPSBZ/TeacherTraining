@@ -163,7 +163,7 @@ function run() {
     api[fn] = (...args) => fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn, args }) })
       .then(r => r.json())
       .then(j => { if (j.error) throw new Error(j.error); return j.result; })
-      .then(ok, bad);
+      .then(ok).catch(bad);
   });
   return api;
 }
@@ -227,6 +227,7 @@ function boxes() {
 function levels() { fill($('level'), data.subjects[$('subject').value] || []); }
 
 run().withSuccessHandler(d => {
+  if (!d.phases || !d.today) return say('splashText', 'Apps Script is running an old version. Deploy the new Code.gs as a New version, then reload.');
   data = d;
   offset = d.now - Date.now();
   fill($('subject'), Object.keys(d.subjects));
