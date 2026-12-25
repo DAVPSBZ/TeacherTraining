@@ -1,39 +1,60 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14245c">
 <title>DAV Bihar Zone J - Workshop Uploads</title>
 <link rel="icon" href="https://davrecruit.davcmc.in/CBT/Logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#12305b;--red:#9b1c31;--paper:#fff;--bg:#eef2f7;--line:#cbd5e3;--ink:#1c2533}
-*{box-sizing:border-box}
-body{margin:0;font-family:Mukta,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
-#splash{position:fixed;inset:0;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:9;transition:opacity .4s}
-#splash img{width:130px;background:#fff;border-radius:50%;padding:8px}
-header{background:var(--paper);border-bottom:5px double var(--red);text-align:center;padding:14px}
-header img{width:76px}
-h1{margin:4px 0 0;color:var(--navy);font-size:clamp(1.15rem,4vw,1.8rem);font-weight:800;line-height:1.25}
-h2{margin:0;color:var(--red);font-size:1.05rem;font-weight:600}
-main{max-width:960px;margin:20px auto;padding:0 12px}
-nav button{border:0;background:#dbe3ee;padding:10px 20px;border-radius:8px 8px 0 0}
+:root{--navy:#14245c;--blue:#2747a8;--red:#b51f3a;--gold:#ffb627;--bg:#f0f3fc;--ink:#1a2140;--line:#d8def0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;font-family:Mukta,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+#splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:radial-gradient(circle at 50% 35%,var(--blue),var(--navy) 70%);transition:opacity .4s;padding:20px}
+#splash img{width:136px;height:136px;object-fit:contain;background:#fff;border-radius:50%;padding:10px;box-shadow:0 0 0 8px var(--gold),0 20px 50px #0007;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+#splash h3{font-size:1.5rem;line-height:1.25;margin:32px 0 8px}
+.bar{width:150px;height:5px;border-radius:5px;background:#fff3;overflow:hidden}
+.bar:after{content:"";display:block;width:40%;height:100%;background:var(--gold);animation:slide 1.1s infinite ease-in-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+header{background:linear-gradient(145deg,var(--navy),var(--blue));color:#fff;text-align:center;padding:calc(20px + env(safe-area-inset-top)) 16px 52px;border-radius:0 0 36px 36px;border-bottom:5px solid var(--gold)}
+header img{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:50%;padding:5px}
+h1{margin:10px 0 6px;font-size:clamp(1.3rem,5.5vw,2rem);line-height:1.2;font-weight:800}
+header p{display:inline-block;margin:0;background:var(--red);border-radius:30px;padding:4px 16px;font-weight:600}
+main{max-width:680px;margin:-28px auto 0;padding:0 12px}
+.card,fieldset{background:#fff;border:0;border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:0 8px 24px #14245c17;min-width:0}
+legend{float:left;width:100%;font-weight:800;font-size:1.15rem;color:var(--navy);margin-bottom:10px}
+legend+*{clear:both}
+label{display:block;font-weight:600;margin-top:10px;min-width:0}
+input,select{width:100%;min-height:50px;margin-top:4px;padding:10px 14px;font:inherit;color:var(--ink);background:#f7f8fe;border:2px solid var(--line);border-radius:14px}
+input:focus,select:focus{outline:0;border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px #2747a822}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop{position:relative;border:2px dashed var(--blue);border-radius:16px;background:#eef2ff;text-align:center;padding:22px 12px;color:var(--blue);overflow-wrap:anywhere}
+.drop input{position:absolute;inset:0;height:100%;opacity:0;margin:0}
+.drop:focus-within{outline:3px solid var(--gold)}
+.drop b{display:block;font-size:1.15rem}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:14px;min-height:48px}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--gold)}
+button:disabled{opacity:.5}
+#btn{width:100%;min-height:56px;font-size:1.15rem;color:#fff;background:linear-gradient(120deg,var(--red),#e0486a);box-shadow:0 10px 22px #b51f3a55}
+#due:not(:empty),#msg:not(:empty),#viewMsg:not(:empty){padding:10px 14px;border-radius:12px;background:#fff;font-weight:600;border-left:5px solid var(--blue)}
+#due.good,#msg.good{background:#e4f7ea!important;border-color:#177a43!important;color:#11602f}
+#due.bad,#msg.bad,#viewMsg.bad{background:#fdeaee!important;border-color:var(--red)!important;color:var(--red)}
+#search{margin:0 0 6px;background:#fff;box-shadow:0 8px 24px #14245c17}
+#list{display:grid;gap:12px;margin-top:12px}
+#list h4{margin:0;font-size:1.2rem;color:var(--navy);line-height:1.3}
+#list p{margin:4px 0}
+.tag{display:inline-block;background:var(--gold);border-radius:20px;padding:0 12px;font-weight:600;font-size:.9rem}
+#list .two button{margin-top:8px;color:#fff;background:var(--red)}
+#list .two button+button{background:var(--blue)}
+#list .card{margin:0}
+nav{position:fixed;z-index:10;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:656px;margin:auto;display:flex;gap:6px;background:#fff;padding:6px;border-radius:20px;box-shadow:0 8px 30px #14245c40}
+nav button{flex:1;background:none;color:var(--ink)}
 nav button.on{background:var(--navy);color:#fff}
-section{background:var(--paper);border-top:3px solid var(--navy);padding:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-label{display:block;font-weight:600}
-input,select{width:100%;margin-top:4px;padding:9px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
-button{font:inherit;font-weight:600;cursor:pointer}
-.primary{margin-top:18px;background:var(--red);color:#fff;border:0;border-radius:6px;padding:11px 28px}
-button:disabled{opacity:.5;cursor:not-allowed}
-:focus-visible{outline:3px solid #e0a100}
-#due,#msg{margin:14px 0 0;font-weight:600}
-.bad{color:var(--red)}.good{color:#136c3a}
-.scroll{overflow-x:auto;margin-top:12px}
-table{width:100%;border-collapse:collapse}
-th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}
-th{background:var(--bg)}
-td button{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:5px;margin-right:6px;padding:2px 10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -41,48 +62,49 @@ td button{border:1px solid var(--navy);background:#fff;color:var(--navy);border-
   <img src="https://davrecruit.davcmc.in/CBT/Logo.png" alt="DAV logo">
   <h3>DAV PUBLIC SCHOOL<br>BIHAR ZONE - J</h3>
   <p id="splashText">Loading…</p>
+  <div class="bar"></div>
 </div>
-
 <header>
   <img src="https://davrecruit.davcmc.in/CBT/Logo.png" alt="DAV logo">
-  <h1>DAV PUBLIC SCHOOL BIHAR ZONE - J</h1>
-  <h2>Workshop Schedule &amp; Working Paper</h2>
+  <h1>DAV PUBLIC SCHOOL<br>BIHAR ZONE - J</h1>
+  <p>Workshop Schedule &amp; Working Paper</p>
 </header>
-
 <main>
-  <nav>
-    <button id="tabUp" class="on" onclick="show('up')">Upload</button>
-    <button id="tabView" onclick="show('view')">View documents</button>
-  </nav>
-
   <section id="up">
     <form id="form" onsubmit="send(event)">
-      <div class="grid">
-        <label>Teacher name<input id="teacher" required maxlength="80"></label>
+      <fieldset><legend>👩‍🏫 Teacher and class</legend>
+        <label>Teacher name<input id="teacher" required maxlength="80" autocomplete="name" placeholder="Your full name"></label>
         <label>Subject<select id="subject" required onchange="levels()"></select></label>
         <label>Level<select id="level" required></select></label>
-        <label>Document type<select id="type" required onchange="deadline()"></select></label>
+      </fieldset>
+      <fieldset><legend>📅 Training</legend>
         <label>Session<select id="session" required></select></label>
-        <label>Training start date<input id="start" type="date" required></label>
-        <label>Number of days<input id="days" type="number" min="1" max="60" required></label>
-        <label>Word file (.doc or .docx)<input id="file" type="file" accept=".doc,.docx" required></label>
-      </div>
-      <p id="due"></p>
-      <button class="primary" id="btn">Upload document</button>
+        <div class="two">
+          <label>Start date<input id="start" type="date" required></label>
+          <label>Number of days<input id="days" type="number" inputmode="numeric" min="1" max="60" required></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>📄 Document</legend>
+        <label>Document type<select id="type" required onchange="deadline()"></select></label>
+        <p id="due"></p>
+        <div class="drop"><b id="fileName">Tap to choose a Word file</b>.doc or .docx, up to 10 MB
+          <input id="file" type="file" accept=".doc,.docx" required aria-label="Word file" onchange="$('fileName').textContent=this.files[0]?this.files[0].name:'Tap to choose a Word file'">
+        </div>
+      </fieldset>
+      <button id="btn">Upload document</button>
       <p id="msg" role="status"></p>
     </form>
   </section>
-
   <section id="view" hidden>
-    <input id="search" placeholder="Search by teacher, subject, level or type" oninput="render()">
+    <input id="search" type="search" placeholder="🔍 Search teacher, subject or type" aria-label="Search documents" oninput="render()">
     <p id="viewMsg" role="status"></p>
-    <div class="scroll"><table>
-      <thead><tr><th>Teacher</th><th>Subject</th><th>Level</th><th>Document type</th><th>Session</th><th>Start date</th><th>Days</th><th>Download</th></tr></thead>
-      <tbody id="list"></tbody>
-    </table></div>
+    <div id="list"></div>
   </section>
 </main>
-
+<nav>
+  <button id="tabUp" class="on" onclick="show('up')">⬆️ Upload</button>
+  <button id="tabView" onclick="show('view')">📚 Documents</button>
+</nav>
 <script>
 const $ = id => document.getElementById(id);
 let data, docs = [];
@@ -145,7 +167,7 @@ function send(e) {
     const f = { fileName: file.name, data: reader.result.split(',')[1] };
     ['teacher','subject','level','type','session','start','days'].forEach(k => f[k] = $(k).value);
     run().withSuccessHandler(text => {
-      $('form').reset(); fill($('level'), []); deadline(); say('msg', text, 'good');
+      $('form').reset(); $('fileName').textContent = 'Tap to choose a Word file'; fill($('level'), []); deadline(); say('msg', text, 'good');
     }).withFailureHandler(fail).uploadDocument(f);
   };
   reader.readAsDataURL(file);
@@ -156,6 +178,7 @@ function show(tab) {
   $('view').hidden = tab !== 'view';
   $('tabUp').className = tab === 'up' ? 'on' : '';
   $('tabView').className = tab === 'view' ? 'on' : '';
+  scrollTo(0, 0);
   if (tab !== 'view') return;
   say('viewMsg', 'Loading documents…');
   run().withSuccessHandler(d => { docs = d; say('viewMsg', ''); render(); })
@@ -165,21 +188,19 @@ function show(tab) {
 function render() {
   const q = $('search').value.toLowerCase();
   const found = docs.filter(d => [d.teacher, d.subject, d.level, d.type].join(' ').toLowerCase().includes(q));
+  const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text || '', className: cls || '' });
   $('list').replaceChildren(...found.map(d => {
-    const tr = document.createElement('tr');
-    [d.teacher, d.subject, d.level, d.type, d.session, d.start.split('-').reverse().join('-'), d.days]
-      .forEach(v => tr.insertCell().textContent = v);
-    const cell = tr.insertCell();
+    const card = el('article', '', 'card'), row = el('div', '', 'two');
     ['pdf', 'doc'].forEach(kind => {
-      const b = document.createElement('button');
-      b.textContent = kind.toUpperCase();
+      const b = el('button', kind === 'pdf' ? '⬇ PDF' : '⬇ Word');
       b.onclick = () => download(d.id, kind, b);
-      cell.append(b);
+      row.append(b);
     });
-    return tr;
+    card.append(el('span', d.type, 'tag'), el('h4', d.subject + ' (' + d.level + ')'), el('p', d.teacher),
+      el('p', 'Session ' + d.session + ', starts ' + d.start.split('-').reverse().join('-') + ', days: ' + d.days), row);
+    return card;
   }));
-  if (!found.length) say('viewMsg', docs.length ? 'No documents match your search.' : 'No documents yet. Add one from the Upload tab.');
-  else say('viewMsg', '');
+  say('viewMsg', found.length ? '' : docs.length ? 'No documents match your search.' : 'No documents yet. Add one from the Upload tab.');
 }
 
 function download(id, kind, button) {
