@@ -98,6 +98,13 @@ header{background-size:200% 200%;animation:flow 8s ease infinite alternate}
 #list td button{min-height:40px;padding:0 12px;margin-right:6px;color:#fff;background:var(--red)}
 #list td button.doc{background:var(--blue)}
 @media(min-width:900px){#view{width:min(1100px,96vw);margin-left:50%;transform:translateX(-50%)}}
+#list table{white-space:normal;table-layout:fixed;font-size:clamp(.72rem,3.1vw,.95rem);line-height:1.25}
+#list th,#list td{padding:8px 4px;overflow-wrap:anywhere;vertical-align:middle}
+#list th:first-child,#list td:first-child{width:21%;padding-left:8px}
+#list th:nth-child(2){width:11%}#list th:nth-child(3){width:23%}#list th:nth-child(4){width:16%}#list th:nth-child(5){width:13%}#list th:nth-child(6){width:16%}
+#list th{font-size:.9em}
+#list td button{display:block;width:100%;min-height:36px;margin:3px 0;padding:0;font-size:1em;border-radius:9px}
+@media(max-width:600px){main{padding:0 6px}}
 </style>
 </head>
 <body>
@@ -144,7 +151,7 @@ header{background-size:200% 200%;animation:flow 8s ease infinite alternate}
           <label>Number of days<input id="days" type="number" inputmode="numeric" min="1" max="60" required></label>
         </div>
       </fieldset>
-      <fieldset><legend>📄View Uploded</legend>
+      <fieldset><legend>📄 Documents</legend>
         <div id="types"></div>
         <div id="files"></div>
       </fieldset>
@@ -162,7 +169,7 @@ header{background-size:200% 200%;animation:flow 8s ease infinite alternate}
   <button id="tabUp" class="on" onclick="show('up')">⬆️ Upload</button>
   <button id="tabView" onclick="show('view')">📚 Documents</button>
 </nav>
-<script>const API_URL = 'https://script.google.com/macros/s/AKfycbwbzPpHho7YJNMdRR3t9wIsWLtijD9yGzSkGBgltuXbnNwg7UgwSjZw6KnYuo6xxsrJZw/exec';
+<script>const API_URL = 'https://script.google.com/macros/s/AKfycbzh7vLbTfOt5zeQ3wzTQWYZSy51JLSblF-oR4kuL1pgDVZxEED_VFzUEEckBh0OWAyKew/exec';
 const $ = id => document.getElementById(id);
 let data, docs = [], offset = 0;
 function run() {
@@ -328,11 +335,11 @@ function render() {
       b.onclick = () => download(d.id, kind, b);
       actions.append(b);
     });
-    const cells = [d.subject, d.level, d.type, d.teacher, d.session, d.phase,
-      d.start.split('-').reverse().join('-'), d.days].map(v => make('td', { textContent: v }));
+    const cells = [d.subject, d.level, d.type, d.session, d.phase]
+      .map(v => make('td', { textContent: v }));
     return make('tr', {}, ...cells, actions);
   });
-  const heads = ['Subject', 'Level', 'Document type', 'Teacher', 'Session', 'Phase', 'Start date', 'Days', 'Download']
+  const heads = ['Subject', 'Level', 'Document type', 'Session', 'Phase', 'Download']
     .map(t => make('th', { textContent: t }));
   $('list').replaceChildren(...(found.length
     ? [make('table', {}, make('thead', {}, make('tr', {}, ...heads)), make('tbody', {}, ...rows))] : []));
