@@ -6,6 +6,7 @@
 <title>Teacher data entry</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 :root{--ink:#14285a;--gold:#f2a900;--leaf:#1e7a55;--red:#b3261e;--bg:#eef2f9;--card:#fff}
 *{box-sizing:border-box}
@@ -60,6 +61,10 @@ tr{animation:slide .5s both}@keyframes slide{from{opacity:0;transform:translateX
 .bit{position:fixed;top:-20px;width:10px;height:16px;z-index:20;pointer-events:none;animation:fall 2.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){body,header::after{animation:none!important}.bit{display:none}}
+dialog{border:0;border-radius:24px;padding:24px;max-width:380px;width:92%;text-align:center;color:var(--ink);box-shadow:0 20px 60px #0008}
+dialog[open]{animation:pop .5s cubic-bezier(.2,1.7,.4,1)}dialog::backdrop{background:#0d1b45aa;backdrop-filter:blur(5px)}
+#pIcon{font-size:64px;animation:float 1.6s ease-in-out infinite}#pIcon.wait{animation:turn 1s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}#pText{white-space:pre-line;max-height:40vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -74,12 +79,15 @@ tr{animation:slide .5s both}@keyframes slide{from{opacity:0;transform:translateX
  <button data-tab="entry">Data entry</button><button data-tab="admin">Admin</button>
  <button id="view">Mobile view</button><button id="help">Tutorial</button>
 </header>
+<dialog id="pop"><div id="pIcon"></div><h2 id="pTitle"></h2><p id="pText"></p><button id="pNo">Cancel</button><button id="pYes" class="go">OK</button></dialog>
 <main>
 <div class="card" id="status" role="status">Loading portal…</div>
 <section id="entry">
  <form class="card" id="form" autocomplete="off">
   <h2 id="formTitle">Add a teacher</h2>
   <div class="grid">
+   <label>Academic session<select name="session" required></select></label>
+   <label>Phase<select name="phase" required></select></label>
    <label>Teacher name<input name="name" required maxlength="60" pattern="[A-Za-z][A-Za-z .'\-]{1,59}"></label>
    <label>Designation<select name="designation" required></select></label>
    <label>Nature of appointment<select name="nature" required></select></label>
@@ -102,25 +110,26 @@ tr{animation:slide .5s both}@keyframes slide{from{opacity:0;transform:translateX
  <div class="card"><h3>Uploaded teachers, not yet submitted</h3><div class="scroll" id="list"></div><button class="go" id="submit">Submit data</button></div>
 </section>
 <section id="admin" hidden>
- <div class="card"><label>Admin key<input type="password" id="key"></label><button class="go" id="login">Open dashboard</button><p id="aErr" style="color:var(--red)"></p></div>
+ <div class="card"><label>Admin key<input type="password" id="key" inputmode="numeric" maxlength="12"></label><button class="go" id="login">Open dashboard</button><p id="aErr" style="color:var(--red)"></p></div>
  <div id="dash" hidden>
+  <div class="card grid"><label>Session<select id="fs"></select></label><label>Phase<select id="fp"></select></label></div>
   <div class="grid" id="stats"></div>
   <div class="card"><h3>Teachers per school</h3><div id="bars"></div></div>
   <div class="card"><h3>School-wise count by subject and level</h3><input id="find" placeholder="Search school code or name"><div class="scroll" id="pivot"></div></div>
-  <div class="card"><button class="go" id="export">Download teacher list (subject and level wise)</button></div>
+  <div class="card"><button class="go" id="export">Download separate Excel files by subject and level (ZIP)</button></div>
  </div>
 </section>
 </main>
 <script>
-// Paste your Apps Script web app URL here. Empty = demo mode (admin key: demo).
-const API = 'https://script.google.com/macros/s/AKfycbxqXPYR8e13w03nQQSVbpYUetkG_rwZDhVbJ58tuG5y4MQJMxv5PjHUxXjv_NLicCp-nQ/exec';
+// Paste your Apps Script web app URL here. Empty = demo mode (admin key: 123456).
+const API = 'https://script.google.com/macros/s/AKfycbwJXJyAqa2q1aV0ujc0Rj1S9wzRcbFZoMGMzOMQn823N_03PvZx2sgs6QFqnUojxM4hAg/exec';
 const $ = s => document.querySelector(s), F = $('#form').elements;
-const KEYS = ['name','designation','nature','gender','mobile','subject','level','code','school'];
-const TITLES = ['Name','Designation','Appointment','Gender','Mobile','Subject','Level','School code','School name'];
+const KEYS = ['name','designation','nature','gender','mobile','subject','level','code','school','session','phase'];
+const TITLES = ['Name','Designation','Appointment','Gender','Mobile','Subject','Level','School code','School name','Academic session','Phase'];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage[k] || '[]'); localStorage[k] = JSON.stringify(v); } catch (e) { return []; } };
 let C, list = store('draft'), editing = -1, admin = [], open = false;
-const DEMO = {designations:['Principal','Headmaster','PGT','TGT','PRT'],natures:['Regular','Contractual','Part Time','Guest'],
+const DEMO = {sessions:['2025-26','2026-27','2027-28'],phases:['Phase 1','Phase 2','Phase 3'],designations:['Principal','Headmaster','PGT','TGT','PRT'],natures:['Regular','Contractual','Part Time','Guest'],
  subjects:{English:['PRT','TGT','PGT'],Hindi:['PRT','TGT'],Mathematics:['TGT','PGT'],Physics:['PGT'],Chemistry:['PGT'],Science:['TGT'],General:['PRT']},
  schools:{'BR-001':'Sample School Patna','BR-002':'Sample School Gaya','BR-003':'Sample School Muzaffarpur'},start:'2026-12-01',close:'2027-01-31'};
 
@@ -130,7 +139,17 @@ async function api(body) {
 }
 const options = (el, a) => el.innerHTML = '<option value="">Select</option>' + a.map(x => `<option>${esc(x)}</option>`).join('');
 
+function popup(icon, title, text = '', ask = false) {
+  const d = $('#pop'), wait = icon === '⏳';
+  $('#pIcon').textContent = icon; $('#pIcon').className = wait ? 'wait' : '';
+  $('#pTitle').textContent = title; $('#pText').textContent = text;
+  $('#pYes').hidden = wait; $('#pNo').hidden = !ask;
+  d.oncancel = e => e.preventDefault();
+  if (d.open) d.close(); d.showModal();
+  return new Promise(done => { $('#pYes').onclick = () => { d.close(); done(true); }; $('#pNo').onclick = () => { d.close(); done(false); }; });
+}
 function check(t) {
+  if (!C.sessions.includes(t.session) || !C.phases.includes(t.phase)) return 'Choose the academic session and phase.';
   if (!/^[A-Za-z][A-Za-z .'-]{1,59}$/.test(t.name)) return 'Enter a valid name (letters only).';
   if (!C.designations.includes(t.designation)) return 'Choose a designation from the list.';
   if (!C.natures.includes(t.nature)) return 'Choose the nature of appointment from the list.';
@@ -138,7 +157,7 @@ function check(t) {
   if (!/^[6-9]\d{9}$/.test(t.mobile)) return 'Mobile must be 10 digits, starting with 6 to 9.';
   if (!(C.subjects[t.subject] || []).includes(t.level)) return 'Level does not match the subject.';
   if (!C.schools[t.code]) return 'School code not found. Use a listed code like BR-001.';
-  if (list.some((x, i) => i !== editing && x.mobile === t.mobile)) return 'This mobile number is already in the list.';
+  if (list.some((x, i) => i !== editing && x.mobile === t.mobile && x.session === t.session && x.phase === t.phase)) return 'This mobile number is already in the list.';
 }
 function render() {
   $('#list').innerHTML = list.length ? '<table><tr><th>S/N</th>' + TITLES.map(h => `<th>${h}</th>`).join('') + '<th>Action</th></tr>' +
@@ -154,8 +173,8 @@ F.code.oninput = () => { F.code.value = F.code.value.toUpperCase(); F.school.val
 $('#form').onsubmit = e => {
   e.preventDefault();
   const t = Object.fromEntries(KEYS.map(k => [k, F[k].value.trim()]));
-  const bad = check(t); if (bad) return $('#err').textContent = bad;
-  editing < 0 ? list.push(t) : list[editing] = t; reset(); render();
+  const bad = check(t); if (bad) return popup('⚠️', 'Check this entry', bad);
+  editing < 0 ? list.push(t) : list[editing] = t; popup('✅', editing < 0 ? 'Added to list' : 'Changes saved', t.name); reset(); render();
 };
 $('#list').onclick = e => {
   const {edit, del} = e.target.dataset;
@@ -167,19 +186,29 @@ $('#list').onclick = e => {
   }
 };
 $('#submit').onclick = async () => {
-  if (editing >= 0) return alert('Save or finish your edit first.');
-  if (!confirm(`Submit ${list.length} teacher(s)? You cannot edit after submitting.`)) return;
-  $('#submit').disabled = true;
+  if (editing >= 0) return popup('✏️', 'Finish your edit', 'Save the changes first.');
+  const bad = list.find(t => !t.session || !t.phase);
+  if (bad) return popup('⚠️', 'Session or phase missing', 'Use Edit data for ' + bad.name);
+  if (!await popup('📤', 'Submit data?', list.length + ' teacher(s) will be sent.', true)) return;
+  const send = async overwrite => {
+    popup('⏳', 'Submitting…');
+    if (API) return api({action:'submit', rows:list, overwrite});
+    const key = t => [t.session, t.phase, t.code].join(' | '), mine = new Set(list.map(key)), all = store('saved');
+    const hit = all.filter(t => mine.has(key(t)));
+    if (hit.length && !overwrite) return {exists:[...new Set(hit.map(key))]};
+    const keep = all.filter(t => !mine.has(key(t)));
+    if (list.some(t => keep.some(o => o.mobile === t.mobile && o.session === t.session && o.phase === t.phase))) throw Error('A mobile number is already registered for this session and phase.');
+    store('saved', keep.concat(list)); return {};
+  };
   try {
-    if (API) await api({action:'submit', rows:list});
-    else {
-      const old = store('saved');
-      if (list.some(t => old.some(o => o.mobile === t.mobile))) throw Error('A mobile number is already registered.');
-      store('saved', old.concat(list));
+    let r = await send(false);
+    if (r.exists) {
+      if (!await popup('🚨', 'Data exists. It will be overwritten', r.exists.join('\n') + '\n\nAll earlier records for these will be replaced by your list.', true)) return;
+      r = await send(true);
     }
-    confetti(); alert('Data submitted.'); list = []; reset();
-  } catch (e) { alert('Not submitted: ' + e.message); }
-  render();
+    list = []; reset(); render();
+    await popup('🎉', 'Data submitted'); confetti();
+  } catch (e) { popup('❌', 'Not submitted', e.message); }
 };
 
 async function save(wb, name) {
@@ -198,6 +227,7 @@ $('#sample').onclick = async () => {
   addList('Designations', C.designations); addList('Natures', C.natures); addList('Subjects', subs);
   subs.forEach((s, i) => addList('L_' + (i+1), C.subjects[s]));
   const a = addList('Codes', codes), b = addList('SchoolNames', Object.values(C.schools));
+  addList('Sessions', C.sessions); addList('Phases', C.phases);
   ws.addRow(TITLES).font = {bold:true};
   ws.columns.forEach(c => c.width = 22); ws.getColumn(5).numFmt = '@'; ws.views = [{state:'frozen', ySplit:1}];
   const rule = (f, msg, type = 'list') => ({type, allowBlank:true, formulae:[f], showErrorMessage:true, error:msg});
@@ -210,6 +240,7 @@ $('#sample').onclick = async () => {
     set('F', rule('Subjects', 'Pick from list'));
     set('G', rule(`INDIRECT("L_"&MATCH($F${r},Subjects,0))`, 'Pick Subject first, then Level'));
     set('H', rule('Codes', 'Pick a school code'));
+    set('J', rule('Sessions', 'Pick from list')); set('K', rule('Phases', 'Pick from list'));
     ws.getCell('I' + r).value = {formula:`IFERROR(INDEX(Lists!$${b}:$${b},MATCH(H${r},Lists!$${a}:$${a},0)),"")`};
   }
   save(wb, 'teacher_sample.xlsx');
@@ -228,36 +259,52 @@ $('#file').onchange = async e => {
     });
     reset();
   } catch (x) { errors.push('Could not read the file. Use the sample .xlsx.'); }
-  $('#upMsg').textContent = errors.join(' '); e.target.value = ''; render();
+  e.target.value = ''; render();
+  errors.length ? popup('⚠️', 'Some rows were not added', errors.join('\n')) : popup('✅', 'File read', 'Check the list, then submit.');
 };
 
-const sorted = () => [...admin].sort((a, b) => a.subject.localeCompare(b.subject) || a.level.localeCompare(b.level) || a.name.localeCompare(b.name));
+const filtered = () => admin.filter(t => (!$('#fs').value || t.session === $('#fs').value) && (!$('#fp').value || t.phase === $('#fp').value));
+const sorted = () => filtered().sort((a, b) => a.subject.localeCompare(b.subject) || a.level.localeCompare(b.level) || a.name.localeCompare(b.name));
 function pivot() {
   const q = $('#find').value.toLowerCase(), cols = [...new Set(sorted().map(t => `${t.subject} ${t.level}`))], by = {};
-  admin.forEach(t => { const s = by[t.code] ||= {name:t.school, total:0}; const k = `${t.subject} ${t.level}`; s[k] = (s[k] || 0) + 1; s.total++; });
+  filtered().forEach(t => { const s = by[t.code] ||= {name:t.school, total:0}; const k = `${t.subject} ${t.level}`; s[k] = (s[k] || 0) + 1; s.total++; });
   $('#pivot').innerHTML = '<table><tr><th>Code</th><th>School</th>' + cols.map(c => `<th>${esc(c)}</th>`).join('') + '<th>Total</th></tr>' +
     Object.keys(by).sort().filter(c => (c + by[c].name).toLowerCase().includes(q)).map(c => `<tr><td>${esc(c)}</td><td>${esc(by[c].name)}</td>${cols.map(k => `<td>${by[c][k] || 0}</td>`).join('')}<td><b>${by[c].total}</b></td></tr>`).join('') + '</table>';
   return by;
 }
-$('#login').onclick = async () => {
-  $('#aErr').textContent = '';
-  try {
-    if (API) admin = (await api({action:'admin', key:$('#key').value})).rows;
-    else { if ($('#key').value !== 'demo') throw Error('Wrong admin key.'); admin = store('saved'); }
-  } catch (e) { return $('#aErr').textContent = e.message; }
-  $('#dash').hidden = false;
-  const by = pivot(), max = Math.max(1, ...Object.values(by).map(s => s.total));
-  const stats = [['Teachers', admin.length], ['Schools reporting', Object.keys(by).length], ['Subjects', new Set(admin.map(t => t.subject)).size]];
+$('#key').oninput = e => e.target.value = e.target.value.replace(/\D/g, '');
+function dashboard() {
+  const rows = filtered(), by = pivot(), max = Math.max(1, ...Object.values(by).map(s => s.total));
+  const stats = [['Teachers', rows.length], ['Schools reporting', Object.keys(by).length], ['Subjects', new Set(rows.map(t => t.subject)).size]];
   $('#stats').innerHTML = stats.map(s => `<div class="card">${s[0]}<div class="stat" data-n="${s[1]}">0</div></div>`).join('');
   document.querySelectorAll('.stat').forEach(el => { let start; const step = now => { start ??= now; const p = Math.min(1, (now - start) / 900); el.textContent = Math.round(p * el.dataset.n); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
-  $('#bars').innerHTML = Object.entries(by).sort((a, b) => b[1].total - a[1].total).map(([c, s]) => `<div>${esc(c)} ${esc(s.name)}: ${s.total}<div class="bar" style="width:${s.total / max * 100}%"></div></div>`).join('') || 'No data submitted yet.';
+  $('#bars').innerHTML = Object.entries(by).sort((a, b) => b[1].total - a[1].total).map(([c, s]) => `<div>${esc(c)} ${esc(s.name)}: ${s.total}<div class="bar" style="width:${s.total / max * 100}%"></div></div>`).join('') || 'No data for this selection.';
+}
+$('#login').onclick = async () => {
+  popup('⏳', 'Opening dashboard…');
+  try {
+    if (API) admin = (await api({action:'admin', key:$('#key').value})).rows;
+    else { if ($('#key').value !== '123456') throw Error('Wrong admin key.'); admin = store('saved'); }
+  } catch (e) { return popup('🔒', 'Cannot open dashboard', e.message); }
+  $('#pop').close(); $('#dash').hidden = false; dashboard();
 };
+$('#fs').onchange = $('#fp').onchange = dashboard;
 $('#find').oninput = pivot;
-$('#export').onclick = () => {
-  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('List');
-  ws.addRow(['S/N','Name','Subject','Level','School Code','School Name']).font = {bold:true};
-  sorted().forEach((t, i) => ws.addRow([i+1, t.name, t.subject, t.level, t.code, t.school]));
-  ws.columns.forEach(c => c.width = 22); save(wb, 'teachers_subject_level.xlsx');
+$('#export').onclick = async () => {
+  const groups = {};
+  sorted().forEach(t => (groups[t.subject + '_' + t.level] ||= []).push(t));
+  if (!Object.keys(groups).length) return popup('📭', 'No data to download');
+  const zip = new JSZip();
+  for (const [name, rows] of Object.entries(groups)) {
+    const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('List');
+    ws.addRow(['S/N','Name','Subject','Level','School Code','School Name','Academic Session','Phase']).font = {bold:true};
+    rows.forEach((t, i) => ws.addRow([i+1, t.name, t.subject, t.level, t.code, t.school, t.session, t.phase]));
+    ws.columns.forEach(c => c.width = 22);
+    zip.file(name.replace(/[^\w-]+/g, '_') + '.xlsx', await wb.xlsx.writeBuffer());
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(await zip.generateAsync({type:'blob'}));
+  a.download = 'teachers_by_subject_level.zip'; a.click();
+  popup('📦', 'Download ready', Object.keys(groups).length + ' Excel file(s) in one ZIP.');
 };
 
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => ['entry','admin'].forEach(id => $('#' + id).hidden = id !== b.dataset.tab));
@@ -286,7 +333,9 @@ $('#help').onclick = () => { step = 0; tour(); $('#splash').hidden = false; };
 tour();
 
 (async () => {
-  try { C = API ? await api() : DEMO; } catch (e) { return $('#status').textContent = 'Could not load the portal. Refresh to try again.'; }
+  try { C = API ? await api() : DEMO; } catch (e) { $('#splash').hidden = true; $('#status').textContent = 'Could not load the portal.'; return popup('❌', 'Could not load the portal', e.message); }
+  options(F.session, C.sessions); options(F.phase, C.phases);
+  for (const [id, a] of [['#fs', C.sessions], ['#fp', C.phases]]) { options($(id), a); $(id).options[0].text = 'All'; }
   options(F.designation, C.designations); options(F.nature, C.natures); options(F.gender, ['Male','Female','Other']); options(F.subject, Object.keys(C.subjects)); options(F.level, []);
   const today = new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Kolkata'});
   open = today >= C.start && today <= C.close;
