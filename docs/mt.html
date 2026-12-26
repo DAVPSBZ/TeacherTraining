@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -78,6 +77,11 @@ table{width:100%;border-collapse:collapse;font-size:14px;text-align:center}
 th,td{border:1px solid var(--line);padding:8px 10px}
 tr:first-child th,tr:last-child th{background:color-mix(in srgb,var(--a) 18%,transparent)}
 tr th:first-child{text-align:left;min-width:150px}
+.subject-btn{border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px 6px;border-radius:8px}
+.subject-btn[aria-pressed="true"]{background:var(--a);color:#fff}
+#filterBar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;scroll-margin-top:12px}
+#filterBar:not(:empty){margin-bottom:14px}
+.clear-btn{border:1.5px solid var(--a);background:none;color:var(--ink);border-radius:30px;padding:6px 14px;cursor:pointer;font-weight:700}
 </style>
 
 
@@ -153,6 +157,7 @@ tr th:first-child{text-align:left;min-width:150px}
 </div>
 <div class="stats"><div class="stat" id="trainerCount">0 LIVE Trainers</div></div>
 <div id="dash" class="dash"></div>
+<div id="filterBar"></div>
 <div id="trainerGrid" class="trainer-grid"><div class="empty">⏳ Loading trainers...</div></div>
 </section>
 </main>
@@ -386,6 +391,8 @@ if(cls) el.className=cls;
 return el;
 }
 
+let selectedSubject="";
+
 function renderDashboard(data){
 const dash=document.getElementById("dash");
 dash.innerHTML="";
@@ -418,6 +425,19 @@ cells.forEach((c,i)=>tr.appendChild(make(i?tag:"th",c)));
 table.appendChild(tr);
 };
 row("th",["School",...subjects,"Total"]);
+subjects.forEach((s,i)=>{
+const cell=table.rows[0].cells[i+1];
+const btn=make("button",s,"subject-btn");
+btn.type="button";
+btn.setAttribute("aria-pressed",s===selectedSubject);
+btn.onclick=()=>{
+selectedSubject=s===selectedSubject?"":s;
+renderTrainers(data);
+document.getElementById("filterBar").scrollIntoView({behavior:"smooth"});
+};
+cell.textContent="";
+cell.appendChild(btn);
+});
 sorted(count(data.map(t=>clean(t.school)))).forEach(([school,total])=>{
 const c=count(data.filter(t=>clean(t.school)===school).map(t=>clean(t.subject)));
 row("td",[school,...subjects.map(s=>c.get(s)||0),total]);
@@ -431,6 +451,16 @@ box("School-wise, subject-wise count","wide").appendChild(scroll);
 
 function renderTrainers(data){
 renderDashboard(data);
+const bar=document.getElementById("filterBar");
+bar.innerHTML="";
+if(selectedSubject){
+const list=data;
+data=data.filter(t=>String(t.subject||"").trim()===selectedSubject);
+const clear=make("button","Show all subjects ✕","clear-btn");
+clear.type="button";
+clear.onclick=()=>{selectedSubject="";renderTrainers(list)};
+bar.append(make("strong",selectedSubject+": "+data.length+" trainer(s)"),clear);
+}
 const grid=document.getElementById("trainerGrid");
 grid.innerHTML="";
 if(!data.length){
