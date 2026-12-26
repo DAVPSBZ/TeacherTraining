@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html><head><base target="_top"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#6366f1;--p2:#8b5cf6;--ok:#10b981;--err:#ef4444;--ink:#1e1b4b;--mut:#6b7280;--card:rgba(255,255,255,.82);--line:#e0e7ff}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Poppins',system-ui,sans-serif;color:var(--ink);min-height:100vh;
+ background:linear-gradient(135deg,#eef2ff,#fdf2f8,#ecfeff);background-size:300% 300%;animation:bg 18s ease infinite;overflow-x:hidden}
+@keyframes bg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.45;z-index:0;animation:float 14s ease-in-out infinite}
+.b1{width:340px;height:340px;background:#a5b4fc;top:-80px;left:-80px}
+.b2{width:300px;height:300px;background:#f9a8d4;bottom:-60px;right:-60px;animation-delay:-5s}
+.b3{width:240px;height:240px;background:#67e8f9;top:40%;left:55%;animation-delay:-9s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-50px) scale(1.15)}}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:22px 14px 50px}
+.head{text-align:center;animation:drop .8s cubic-bezier(.2,.9,.3,1.2)}
+.head img{height:86px;max-width:90%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(99,102,241,.3));animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@keyframes drop{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(1.3rem,4vw,1.9rem);margin:10px 0 4px;background:linear-gradient(90deg,var(--p),var(--p2),#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.sub{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);backdrop-filter:blur(14px);border:1px solid #fff;border-radius:22px;padding:24px;margin-top:18px;box-shadow:0 20px 50px rgba(79,70,229,.14);animation:up .7s both}
+@keyframes up{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+label{display:block;font-weight:500;font-size:.82rem;margin:14px 0 6px}
+label i{color:var(--err);font-style:normal}
+input,select,textarea{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font:inherit;font-size:.9rem;background:#fff;color:var(--ink);transition:.25s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 4px rgba(99,102,241,.15);transform:translateY(-1px)}
+textarea{min-height:92px;resize:vertical}
+input:disabled{background:#f3f4f6;cursor:not-allowed}
+.invalid{border-color:var(--err)!important;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+@media(max-width:700px){.grid,.grid4{grid-template-columns:1fr}}
+.btn{border:0;cursor:pointer;font:inherit;font-weight:600;padding:12px 26px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 8px 20px rgba(99,102,241,.35);transition:.25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(99,102,241,.45)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn.ghost{background:#fff;color:var(--p);border:2px solid var(--line);box-shadow:none}
+.btn.ok{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 8px 20px rgba(16,185,129,.35)}
+.row{display:flex;gap:10px;justify-content:space-between;margin-top:26px;flex-wrap:wrap}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button,.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 20px;font:inherit;font-size:.85rem;cursor:pointer;transition:.25s;color:var(--ink)}
+.seg button.on,.chip.on{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border-color:transparent;transform:scale(1.05);box-shadow:0 6px 14px rgba(99,102,241,.3)}
+.seg.invalid{border-radius:12px;outline:2px solid var(--err)}
+.chk{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.82rem;cursor:pointer}
+.chk input{width:auto;accent-color:var(--p);transform:scale(1.2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.cls{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:14px;border:2px solid var(--line);background:#fff;transition:.25s;cursor:pointer;font-size:.85rem}
+.cls.on{border-color:var(--p);background:#eef2ff}
+.cls input[type=number]{width:70px;padding:5px 8px;display:none;border-radius:8px}
+.cls.on input[type=number]{display:block;animation:up .3s}
+.cls small{color:var(--mut);display:none}.cls.on small{display:inline}
+.steps{display:flex;gap:6px;margin-top:18px}
+.steps div{flex:1;height:7px;border-radius:9px;background:#e5e7eb;overflow:hidden;position:relative}
+.steps div::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--p),var(--p2));transform:translateX(-101%);transition:.5s}
+.steps div.done::after{transform:none}
+.stitle{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mut);margin-top:8px}
+.sec{animation:slide .5s both}
+@keyframes slide{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.sec h2{font-size:1.1rem;margin-bottom:4px}
+.need{border:2px dashed var(--line);border-radius:16px;padding:12px 14px;margin-top:14px;background:rgba(255,255,255,.6)}
+.need h4{font-size:.85rem;color:var(--p)}
+.wc{font-size:.72rem;color:var(--mut);text-align:right;margin-top:3px}.wc.ok{color:var(--ok);font-weight:600}
+.hide{display:none!important}
+.banner{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;padding:10px 14px;border-radius:12px;font-size:.82rem;margin-top:14px}
+.modal{position:fixed;inset:0;background:rgba(30,27,75,.55);backdrop-filter:blur(5px);z-index:50;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 10px}
+.modal.show{display:flex;animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.mbox{background:#fff;border-radius:22px;padding:24px;max-width:780px;width:100%;margin:auto;animation:pop .45s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:#1e1b4b;color:#fff;padding:12px 22px;border-radius:14px;z-index:99;transition:.4s;max-width:92%;font-size:.85rem}
+.toast.show{transform:translate(-50%,0)}.toast.err{background:var(--err)}
+.loader{position:fixed;inset:0;background:rgba(255,255,255,.8);z-index:90;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.loader.show{display:flex}
+.spin{width:54px;height:54px;border:6px solid var(--line);border-top-color:var(--p);border-radius:50%;animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.tick{width:96px;height:96px;display:block;margin:0 auto}
+.tick circle{stroke:var(--ok);stroke-width:5;fill:none;stroke-dasharray:300;stroke-dashoffset:300;animation:draw .8s forwards}
+.tick path{stroke:var(--ok);stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .5s .7s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:99;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.rep table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px}
+.rep td,.rep th{border:1px solid #e5e7eb;padding:6px 9px;text-align:left;vertical-align:top}
+.rep th{background:#eef2ff;width:34%}
+.rep h3{margin:14px 0 4px;color:var(--p);font-size:.95rem}
+.foot{text-align:center;color:var(--mut);font-size:.75rem;margin-top:26px}
+@media print{body *{visibility:hidden}.printarea,.printarea *{visibility:visible}.printarea{position:absolute;left:0;top:0;width:100%}.blob,.noprint{display:none!important}}
+
+#splash{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:14px;
+ background:linear-gradient(135deg,#312e81,#6d28d9,#be185d,#312e81);background-size:300% 300%;animation:bg 12s ease infinite;transition:opacity .7s,transform .7s}
+#splash.out{opacity:0;transform:scale(1.08);pointer-events:none}
+#splash::before,#splash::after{content:"";position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;animation:float 10s ease-in-out infinite}
+#splash::before{width:300px;height:300px;background:#38bdf8;top:-60px;left:-60px}
+#splash::after{width:260px;height:260px;background:#f472b6;bottom:-50px;right:-50px;animation-delay:-4s}
+.sbox{position:relative;z-index:1;background:rgba(255,255,255,.96);border-radius:26px;max-width:720px;width:100%;max-height:94vh;overflow:auto;padding:26px 24px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.4);animation:pop .8s cubic-bezier(.2,.9,.3,1.25)}
+.sbox img{height:84px;max-width:80%;object-fit:contain;animation:bounce 2.6s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.stag{display:inline-block;margin-top:10px;padding:7px 18px;border-radius:999px;font-weight:700;font-size:.95rem;color:#fff;background:linear-gradient(90deg,#6366f1,#ec4899,#6366f1);background-size:200%;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+.smeta{font-size:.78rem;font-weight:600;color:#4338ca;margin-top:8px;letter-spacing:.3px}
+.sbox p{font-size:.84rem;color:#374151;line-height:1.65;margin-top:10px;text-align:left;opacity:0;animation:up .7s forwards}
+.sbox p:nth-of-type(1){animation-delay:.5s}.sbox p:nth-of-type(2){animation-delay:.8s}.sbox p:nth-of-type(3){animation-delay:1.1s}.sbox p:nth-of-type(4){animation-delay:1.4s}
+.sdead{margin-top:16px;border-radius:18px;padding:14px;background:#fef2f2;border:2px solid #ef4444;animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}50%{box-shadow:0 0 0 12px rgba(239,68,68,0)}}
+.sdead h4{color:#b91c1c;font-size:.85rem}.sdead b{display:block;font-size:1.05rem;color:#991b1b;margin:5px 0}
+.cd{font-weight:700;color:#b91c1c;font-size:.95rem;margin-top:4px}
+.ssign{margin-top:14px;font-size:.8rem;text-align:left;color:#374151;line-height:1.5}
+.sbox .btn{margin-top:18px;animation:pulse 2s ease-in-out infinite}
+</style>
+
+<script src="config.js"></script>
+<script src="api.js"></script></head>
+<body>
+<div id="splash"><div class="sbox">
+  <img id="slogo" src="https://davrecruit.davcmc.in/CBT/logo.png" alt="" onerror="this.style.display='none'">
+  <div><span class="stag">📢 TRAINING NEEDS PROFORMA</span></div>
+  <div class="smeta">SESSION 2026–27 &nbsp;|&nbsp; PHASE–II &nbsp;|&nbsp; THREE-DAY TRAINING PROGRAMME</div>
+  <p><b>Dear Worthy Subject Teachers &amp; Master Trainers,</b><br>Greetings!<br>You are kindly requested to utilise this opportunity to submit your genuine and specific training needs through the prescribed Training Needs Proforma.</p>
+  <p>Your valuable inputs will help us identify key areas of professional development and design need-based, relevant, and impactful training modules that address the actual requirements of both teachers and students.</p>
+  <p>We strongly encourage you to provide thoughtful and meaningful responses so that the proposed training programme can maximise its impact and ensure beneficial learning outcomes for everyone.</p>
+  <div class="sdead"><h4>🔴 IMPORTANT: URGENT SUBMISSION DEADLINE</h4><b id="sDead"> | </b><div class="cd" id="sCd"></div></div>
+  <p>Your timely response is highly essential. Kindly treat this matter as <b>MOST URGENT</b> and ensure submission within the stipulated deadline. No delay is requested.</p>
+  <div class="ssign">With regards,<br><b>V ANAND KUMAR</b><br>TRAINING COORDINATOR CUM ARO<br>BR ZONE–J</div>
+  <button class="btn" onclick="closeSplash()">Proceed to Form →</button>
+</div></div>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="loader" id="loader"><div class="spin"></div><b id="ltxt">Please wait…</b></div>
+<div class="toast" id="toast"></div>
+
+<div class="wrap">
+  <div class="head">
+    <img id="logo" src="https://davrecruit.davcmc.in/CBT/logo.png" alt="Logo" onerror="this.style.display='none'">
+    <h1 id="title">Teacher Training Data Entry</h1>
+    <div class="sub" id="subtitle"></div>
+    <div style="margin-top:10px"><a id="adminLink" class="btn ghost" target="_top" style="display:none;padding:7px 18px;font-size:.8rem;text-decoration:none">🔐 Admin Login</a></div>
+  </div>
+
+  <div class="card" id="closed" style="display:none;text-align:center">
+    <h2>🔒 Form is currently closed</h2>
+    <p class="sub" style="margin-top:8px">No Training Session is open for entry right now.</p>
+    <div id="sessList" class="sub" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card" id="exitCard" style="display:none;text-align:center">
+    <div style="font-size:3rem">🙏</div><h2>Thank you!</h2>
+    <p class="sub" style="margin-top:6px">Your response has been recorded. You may now close this tab.</p>
+    <div class="row" style="justify-content:center"><button class="btn ghost" onclick="newResponse()">＋ Fill another response</button></div>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div class="stitle" style="margin:0;flex:1"><span id="stepName"></span><span id="stepNo"></span></div>
+        <button class="btn ghost" style="padding:7px 16px;font-size:.8rem" onclick="openEdit()">✏️ Edit my response</button>
+      </div>
+      <div class="steps" id="steps"></div>
+      <div class="banner hide" id="editBanner">✏️ <b>Edit mode</b> – you can update your response only <b>once</b> per session. WhatsApp number cannot be changed.</div>
+
+      <!-- STEP 0 -->
+      <div class="sec" data-step="0" data-name="👤 Basic Details">
+        <h2>👤 Basic Details</h2>
+        <label>Training Session <i>*</i></label><select id="session"></select>
+        <div class="grid">
+          <div><label>Email Address <i>*</i></label><input id="email" type="email" placeholder="name@example.com"></div>
+          <div><label>Teacher's Name <i>*</i></label><input id="name" placeholder="Only alphabets & spaces" autocomplete="off"></div>
+          <div><label>OASIS Number <i>*</i></label><input id="oasis" inputmode="numeric" placeholder="Numbers only">
+            <label class="chk"><input type="checkbox" id="oasisNA"> Not Created / Not Applicable</label></div>
+          <div><label>WhatsApp Number (10 digit) <i>*</i></label><input id="whatsapp" inputmode="numeric" maxlength="10" placeholder="10 digit number"></div>
+          <div><label>Designation <i>*</i></label><select id="designation"></select></div>
+          <div><label>Nature of Appointment <i>*</i></label><select id="appointment"></select></div>
+        </div>
+        <label>Are you in Zonal Subject WhatsApp Group? <i>*</i></label>
+        <div class="seg" data-seg="zonal"><button type="button">Yes</button><button type="button">No</button></div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="sec hide" data-step="1" data-name="🏫 School & Classes">
+        <h2>🏫 School & Classes</h2>
+        <div class="grid">
+          <div><label>Choose School <i>*</i></label><select id="school"></select></div>
+          <div><label>Choose Subject <i>*</i></label><select id="subject"></select></div>
+        </div>
+        <label>Classes Teaching (Currently) – tap class, then enter periods per week <i>*</i></label>
+        <div class="chips" id="classes"></div>
+        <label>Previous Training Session was attended at level <i>*</i></label><select id="prevLevel"></select>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="sec hide" data-step="2" data-name="🎓 Master Trainer">
+        <h2>🎓 Master Trainer</h2>
+        <label>Are you a Resource Person (Master Trainer)? <i>*</i></label>
+        <div class="seg" data-seg="isMT"><button type="button">Yes</button><button type="button">No</button></div>
+        <div id="mtBox" class="hide">
+          <label>Are you a member of Master Trainer WhatsApp group? <i>*</i></label>
+          <div class="seg" data-seg="mtGroup"><button type="button">Yes</button><button type="button">No</button></div>
+          <label>Level of Master Trainer (multiple allowed) <i>*</i></label><div class="chips" id="mtLevels"></div>
+          <div class="grid">
+            <div><label>Last Training attended at CMC on (date) <i>*</i></label><input type="date" id="lastTrainDate"></div>
+            <div><label>Last Training attended at CMC at level <i>*</i></label><select id="lastTrainLevel"></select></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="sec hide" data-step="3" data-name="📚 Training Needs">
+        <h2>📚 Training Needs <span class="sub">(all 4 compulsory)</span></h2><div class="sub" id="needNote"></div><div id="needs"></div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="sec hide" data-step="4" data-name="🧩 Difficulties">
+        <h2>🧩 Difficulties faced <span class="sub">(min. <span class="mw"></span> words each)</span></h2><div id="diffs"></div>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="sec hide" data-step="5" data-name="💡 Feedback">
+        <h2>💡 Strengths & Feedback <span class="sub">(min. <span class="mw"></span> words each)</span></h2><div id="texts"></div>
+      </div>
+
+      <div class="row">
+        <button class="btn ghost" id="bBack" onclick="go(-1)">← Back</button>
+        <button class="btn" id="bNext" onclick="go(1)">Next →</button>
+      </div>
+    </div>
+  </div>
+  <div class="foot" id="footer"></div>
+</div>
+
+<!-- Preview -->
+<div class="modal" id="mPrev"><div class="mbox">
+  <h2>👀 Preview your response</h2><p class="sub">Please check carefully before final submission.</p>
+  <div class="rep" id="prevBody"></div>
+  <div class="row"><button class="btn ghost" onclick="closeM('mPrev')">← Go back & edit</button><button class="btn ok" id="bSubmit" onclick="submitNow()">✔ Confirm & Submit</button></div>
+</div></div>
+
+<!-- Edit lookup -->
+<div class="modal" id="mEdit"><div class="mbox" style="max-width:440px">
+  <h2>✏️ Edit my response</h2><p class="sub">One edit is allowed per Training Session.</p>
+  <label>Training Session</label><select id="eSession"></select>
+  <label>Registered WhatsApp Number</label><input id="eWa" inputmode="numeric" maxlength="10">
+  <div class="row"><button class="btn ghost" onclick="closeM('mEdit')">Cancel</button><button class="btn" onclick="loadEdit()">Load my response</button></div>
+</div></div>
+
+<!-- Success -->
+<div class="modal" id="mOk"><div class="mbox">
+  <div class="noprint"><svg class="tick" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><path d="M28 52l16 16 30-34"/></svg>
+  <h2 style="text-align:center;margin-top:8px" id="okTitle">Response Submitted Successfully!</h2>
+  <p class="sub" style="text-align:center">Thank you! Keep your reference number for future use.</p></div>
+  <div class="rep printarea" id="okBody"></div>
+  <div class="row noprint"><button class="btn ghost" onclick="window.print()">🖨 Print</button>
+    <button class="btn" id="bPdf" onclick="dlPdf()">⬇ Download PDF</button>
+    <button class="btn ok" onclick="newResponse()">＋ New Response</button>
+    <button class="btn ghost" style="border-color:#fecaca;color:#ef4444" onclick="exitApp()">⏻ Exit</button></div>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let C, step=0, editMode=false, sel={}, mtSel=[], lastRes=null;
+const ORD=['1st','2nd','3rd','4th'], N_STEPS=6;
+const inList=(a,v)=>(a||[]).some(x=>String(x).toLowerCase()===String(v).toLowerCase());
+const wc=s=>(String(s).trim().match(/\S+/g)||[]).length;
+
+function loading(on,t){$('ltxt').textContent=t||'Please wait…';$('loader').classList.toggle('show',on)}
+function toast(m,err){const t=$('toast');t.textContent=m;t.className='toast show'+(err?' err':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='toast',3800)}
+function closeM(id){$(id).classList.remove('show')}
+
+google.script.run.withSuccessHandler(init).withFailureHandler(e=>toast(e.message,1)).getConfig();
+
+function fill(id,arr,ph){$(id).innerHTML='<option value="">'+(ph||'-- Select --')+'</option>'+(arr||[]).map(v=>`<option>${esc(v)}</option>`).join('')}
+function init(c){
+  C=c; $('title').textContent=c.title; $('subtitle').textContent=c.subtitle; $('footer').textContent=c.footer;
+  if(c.logo)$('logo').src=c.logo; document.title=c.title;
+  if(c.url||window.PAGES_MODE){const a=$('adminLink');a.href=window.PAGES_MODE?'admin.html':c.url+(c.url.indexOf('?')>-1?'&':'?')+'page=admin';a.style.display='inline-block'}
+  document.querySelectorAll('.mw').forEach(e=>e.textContent=c.minWords);
+  $('needNote').textContent='Class list shows only the classes you teach (selected in Step 2). For '+c.noChapter.join(', ')+' only Topic is required (no Chapter No./Name).';
+  if(c.logo)$('slogo').src=c.logo;if(c.deadline)$('sDead').textContent=c.deadline;startCountdown(c.deadlineAt);
+  const open=c.sessions.filter(s=>s.open);
+  if(!open.length){$('closed').style.display='block';
+    $('sessList').innerHTML=c.sessions.map(s=>`${esc(s.name)}: ${esc(s.start)} → ${esc(s.end)}`).join('<br>');return}
+  $('app').style.display='block';
+  const L=c.lists;
+  fill('session',open.map(s=>s.name)); fill('eSession',open.map(s=>s.name));
+  fill('designation',L['Designation']); fill('appointment',L['Nature of Appointment']);
+  fill('school',L['School']); fill('subject',L['Subject']); fill('prevLevel',L['Previous Training Level']);
+  fill('lastTrainLevel',L['Master Trainer Level']);
+  $('lastTrainDate').max=c.today;
+  const lv=L['Need Level']&&L['Need Level'].length?L['Need Level']:['Primary','Middle','Secondary','Sr. Secondary'];
+  // classes
+  $('classes').innerHTML=(L['Class']||[]).map(k=>{const np=inList(C.noPeriod,k);return `<div class="cls" data-c="${esc(k)}" data-np="${np?1:0}"><span>${esc(k)}</span>${np?'':'<input type="number" min="1" max="60" placeholder="0"><small>periods/wk</small>'}</div>`}).join('');
+  document.querySelectorAll('.cls').forEach(el=>{
+    const inp=el.querySelector('input'),np=el.dataset.np==='1';
+    el.onclick=e=>{ if(inp&&e.target===inp)return; const k=el.dataset.c;
+      if(sel[k]!==undefined){delete sel[k];el.classList.remove('on');if(inp)inp.value=''}else{sel[k]=np?0:'';el.classList.add('on');if(inp)inp.focus()}};
+    if(inp)inp.oninput=()=>{sel[el.dataset.c]=inp.value};
+  });
+  // MT levels
+  $('mtLevels').innerHTML=(L['Master Trainer Level']||[]).map(k=>`<span class="chip" data-v="${esc(k)}">${esc(k)}</span>`).join('');
+  document.querySelectorAll('#mtLevels .chip').forEach(ch=>ch.onclick=()=>{ch.classList.toggle('on');mtSel=[...document.querySelectorAll('#mtLevels .chip.on')].map(x=>x.dataset.v)});
+  // needs
+  $('needs').innerHTML=ORD.map((o,i)=>`<div class="need"><h4>${o} TRAINING NEED <i style="color:#ef4444">*</i></h4><div class="grid4">
+    <select id="nc${i}"></select><input id="nn${i}" inputmode="numeric" placeholder="Chapter No."><input id="nm${i}" placeholder="Chapter Name"><input id="nt${i}" placeholder="Topic"><select id="nl${i}"></select></div></div>`).join('');
+  ORD.forEach((o,i)=>{fill('nc'+i,L['Class'],'Class');fill('nl'+i,lv,'Level');$('nn'+i).oninput=e=>e.target.value=e.target.value.replace(/\D/g,'');$('nc'+i).onchange=()=>needClass(i)});
+  // textareas
+  const ta=(k,label,pre)=>`<label>${esc(pre+label)} <i>*</i></label><textarea id="t_${k}" oninput="cnt('${k}')" placeholder="Write at least ${C.minWords} words…"></textarea><div class="wc" id="w_${k}">0 / ${C.minWords} words</div>`;
+  $('diffs').innerHTML=C.diffs.map(d=>ta(d.k,d.label,'Difficulties in effectively integrating ')).join('');
+  $('texts').innerHTML=C.texts.map(d=>ta(d.k,d.label,'')).join('');
+  // steps bar
+  $('steps').innerHTML=Array(N_STEPS).fill('<div></div>').join('');
+  // segs
+  document.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    sg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');sg.classList.remove('invalid');
+    if(sg.dataset.seg==='isMT')$('mtBox').classList.toggle('hide',b.textContent!=='Yes')}));
+  // input rules
+  $('name').oninput=e=>{let v=e.target.value.replace(/[^A-Za-z ]/g,'').replace(/\s{2,}/g,' ').toLowerCase().replace(/(^|\s)([a-z])/g,(m,a,b)=>a+b.toUpperCase());if(v!==e.target.value)e.target.value=v};
+  $('oasis').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'');
+  $('whatsapp').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,10);
+  $('eWa').oninput=$('whatsapp').oninput;
+  $('oasisNA').onchange=e=>{$('oasis').disabled=e.target.checked;if(e.target.checked){$('oasis').value='';$('oasis').classList.remove('invalid')}};
+  show();
+}
+function cnt(k){const n=wc($('t_'+k).value),w=$('w_'+k);w.textContent=n+' / '+C.minWords+' words'+(n>=C.minWords?' ✔':'');w.classList.toggle('ok',n>=C.minWords);$('t_'+k).classList.remove('invalid')}
+
+function refreshNeedClasses(){
+  const ok=(C.lists['Class']||[]).filter(k=>sel[k]!==undefined);
+  ORD.forEach((o,i)=>{const cur=$('nc'+i).value;fill('nc'+i,ok,'Class (you teach)');if(ok.indexOf(cur)>-1)$('nc'+i).value=cur;needClass(i)});
+}
+/* splash */
+function closeSplash(){const s=$('splash');s.classList.add('out');document.body.style.overflow='';setTimeout(()=>s.style.display='none',750)}
+document.body.style.overflow='hidden';
+function startCountdown(at){const t=new Date(at).getTime(),el=$('sCd');if(!t||isNaN(t)){el.textContent='';return}
+  const tick=()=>{let d=t-Date.now();if(d<=0){el.textContent='⛔ Deadline has passed';return}
+    const D=Math.floor(d/864e5),H=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4),S=Math.floor(d%6e4/1e3);
+    el.textContent='⏳ '+(D?D+'d ':'')+String(H).padStart(2,'0')+'h '+String(M).padStart(2,'0')+'m '+String(S).padStart(2,'0')+'s remaining';setTimeout(tick,1000)};tick()}
+
+function needClass(i){const nc=inList(C.noChapter,$('nc'+i).value);['nn','nm'].forEach(p=>{const e=$(p+i);e.classList.toggle('hide',nc);if(nc){e.value='';e.classList.remove('invalid')}})}
+
+/* seg helpers */
+const segGet=n=>{const b=document.querySelector(`[data-seg="${n}"] .on`);return b?b.textContent:''};
+function segSet(n,v){document.querySelectorAll(`[data-seg="${n}"] button`).forEach(b=>b.classList.toggle('on',b.textContent===v));if(n==='isMT')$('mtBox').classList.toggle('hide',v!=='Yes')}
+
+/* navigation */
+function show(){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('hide',+s.dataset.step!==step));
+  document.querySelectorAll('.steps div').forEach((d,i)=>d.classList.toggle('done',i<=step));
+  const s=document.querySelector(`.sec[data-step="${step}"]`);
+  $('stepName').textContent=s.dataset.name;$('stepNo').textContent=`Step ${step+1} of ${N_STEPS}`;
+  $('bBack').style.visibility=step?'visible':'hidden';
+  $('bNext').textContent=step===N_STEPS-1?'👀 Preview':'Next →';
+  if(step===3)refreshNeedClasses();
+  s.style.animation='none';s.offsetHeight;s.style.animation='';window.scrollTo({top:0,behavior:'smooth'});
+}
+function go(d){
+  if(d>0){const e=validate(step);if(e.length){toast(e[0],1);return}
+    if(step===N_STEPS-1){for(let i=0;i<N_STEPS;i++){const x=validate(i);if(x.length){step=i;show();validate(i);toast(x[0],1);return}}preview();return}}
+  step=Math.max(0,Math.min(N_STEPS-1,step+d));show();
+}
+
+/* validation */
+function validate(n){
+  const errs=[], mark=(el,ok,msg)=>{el.classList.toggle('invalid',!ok);if(!ok)errs.push(msg)};
+  const req=(id,m)=>mark($(id),$(id).value.trim()!=='',m+' is required');
+  const sg=(k,m)=>mark(document.querySelector(`[data-seg="${k}"]`),!!segGet(k),m+' is required');
+  if(n===0){req('session','Training Session');
+    mark($('email'),/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('email').value.trim()),'Enter a valid email address');
+    mark($('name'),/^[A-Za-z]+( [A-Za-z]+)*\s?$/.test($('name').value)&&$('name').value.trim()!=='',"Enter Teacher's Name (alphabets only)");
+    mark($('oasis'),$('oasisNA').checked||/^\d+$/.test($('oasis').value),'Enter OASIS number or tick Not Created');
+    mark($('whatsapp'),/^\d{10}$/.test($('whatsapp').value),'WhatsApp number must be 10 digits');
+    req('designation','Designation');req('appointment','Nature of Appointment');sg('zonal','Zonal WhatsApp Group answer')}
+  if(n===1){req('school','School');req('subject','Subject');req('prevLevel','Previous training level');
+    const ks=Object.keys(sel),ok=ks.length>0&&ks.every(k=>inList(C.noPeriod,k)||+sel[k]>0);
+    document.querySelectorAll('.cls').forEach(e=>e.classList.toggle('invalid',e.classList.contains('on')&&e.dataset.np!=='1'&&!(+sel[e.dataset.c]>0)));
+    if(!ok)errs.push(ks.length?'Enter periods per week for each selected class':'Select at least one class')}
+  if(n===2){sg('isMT','Master Trainer answer');
+    if(segGet('isMT')==='Yes'){sg('mtGroup','Master Trainer WhatsApp group answer');
+      if(!mtSel.length)errs.push('Select Master Trainer level(s)');req('lastTrainDate','Last training date');req('lastTrainLevel','Last training level')}}
+  if(n===3)ORD.forEach((o,i)=>{const nc=inList(C.noChapter,$('nc'+i).value);['nc','nt','nl'].concat(nc?[]:['nn','nm']).forEach(p=>req(p+i,o+' Training Need'))});
+  if(n===4)C.diffs.forEach(d=>mark($('t_'+d.k),wc($('t_'+d.k).value)>=C.minWords,d.label+': minimum '+C.minWords+' words'));
+  if(n===5)C.texts.forEach(d=>mark($('t_'+d.k),wc($('t_'+d.k).value)>=C.minWords,d.label+': minimum '+C.minWords+' words'));
+  return errs;
+}
+
+/* collect & report */
+function collect(){
+  const mt=segGet('isMT')==='Yes', d={
+    session:$('session').value,email:$('email').value.trim(),name:$('name').value.trim(),
+    oasis:$('oasisNA').checked?'':$('oasis').value,oasisNA:$('oasisNA').checked,
+    designation:$('designation').value,appointment:$('appointment').value,whatsapp:$('whatsapp').value,zonal:segGet('zonal'),
+    school:$('school').value,subject:$('subject').value,classes:Object.keys(sel).map(k=>({cls:k,periods:inList(C.noPeriod,k)?0:+sel[k]})),
+    prevLevel:$('prevLevel').value,isMT:segGet('isMT'),mtGroup:mt?segGet('mtGroup'):'',mtLevels:mt?mtSel.slice():[],
+    lastTrainDate:mt?$('lastTrainDate').value:'',lastTrainLevel:mt?$('lastTrainLevel').value:'',
+    needs:ORD.map((o,i)=>({cls:$('nc'+i).value,chNo:$('nn'+i).value,chName:$('nm'+i).value.trim(),topic:$('nt'+i).value.trim(),level:$('nl'+i).value})),
+    diff:{},txt:{},editMode:editMode};
+  C.diffs.forEach(x=>d.diff[x.k]=$('t_'+x.k).value.trim());C.texts.forEach(x=>d.txt[x.k]=$('t_'+x.k).value.trim());
+  return d;
+}
+function report(d,meta){
+  const r=(a,b)=>`<tr><th>${a}</th><td>${esc(b)}</td></tr>`;
+  let h=`<div style="text-align:center"><img src="${esc(C.logo)}" style="height:60px"><h2 style="margin:4px 0">${esc(C.title)}</h2>`+
+   (meta?`<div style="font-size:12px">Ref: <b>${esc(meta.ref)}</b> &nbsp;|&nbsp; Timestamp: ${esc(meta.ts)}</div>`:'')+`</div>`+
+   `<h3>Personal & School Details</h3><table>`+
+   r('Training Session',d.session)+r('Email',d.email)+r("Teacher's Name",d.name)+r('OASIS Number',d.oasisNA?'Not Created / Not Applicable':d.oasis)+
+   r('WhatsApp Number',d.whatsapp)+r('Designation',d.designation)+r('Nature of Appointment',d.appointment)+r('In Zonal Subject WhatsApp Group',d.zonal)+
+   r('School',d.school)+r('Subject',d.subject)+r('Classes Teaching (periods/week)',d.classes.map(c=>c.periods?c.cls+' ('+c.periods+')':c.cls).join(', '))+
+   r('Previous Training attended at level',d.prevLevel)+r('Master Trainer',d.isMT)+
+   (d.isMT==='Yes'?r('In Master Trainer WhatsApp Group',d.mtGroup)+r('Master Trainer Level(s)',d.mtLevels.join(', '))+r('Last CMC Training Date',d.lastTrainDate)+r('Last CMC Training Level',d.lastTrainLevel):'')+
+   `</table><h3>Training Needs</h3><table><tr><th style="width:12%">#</th><th>Class</th><th>Chapter No.</th><th>Chapter Name</th><th>Topic</th><th>Level</th></tr>`+
+   d.needs.map((n,i)=>`<tr><td>${ORD[i]}</td><td>${esc(n.cls)}</td><td>${esc(n.chNo||'-')}</td><td>${esc(n.chName||'-')}</td><td>${esc(n.topic)}</td><td>${esc(n.level)}</td></tr>`).join('')+
+   `</table><h3>Difficulties in effectively integrating…</h3><table>`+C.diffs.map(x=>r(x.label,d.diff[x.k])).join('')+
+   `</table><h3>Strengths & Feedback</h3><table>`+C.texts.map(x=>r(x.label,d.txt[x.k])).join('')+`</table>`;
+  return h;
+}
+function preview(){$('prevBody').innerHTML=report(collect());$('mPrev').classList.add('show')}
+
+/* submit */
+function submitNow(){
+  const d=collect();$('bSubmit').disabled=true;loading(true,'Saving your response…');
+  google.script.run.withSuccessHandler(r=>{loading(false);$('bSubmit').disabled=false;
+    if(!r.ok){toast(r.msg,1);return}
+    lastRes=r;closeM('mPrev');$('okTitle').textContent=r.edited?'Response Updated Successfully!':'Response Submitted Successfully!';
+    $('okBody').innerHTML=report(r.data,r);$('mOk').classList.add('show');confetti();
+  }).withFailureHandler(e=>{loading(false);$('bSubmit').disabled=false;toast(e.message,1)}).submitForm(d);
+}
+function confetti(){const col=['#6366f1','#ec4899','#10b981','#f59e0b','#06b6d4'];
+  for(let i=0;i<70;i++){const e=document.createElement('i');e.className='conf';e.style.left=Math.random()*100+'vw';
+    e.style.background=col[i%5];e.style.animationDuration=(2+Math.random()*2.5)+'s';e.style.animationDelay=Math.random()*.8+'s';
+    document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}}
+function dlPdf(){
+  const html=`<html><body style="font-family:Arial;font-size:11px"><style>table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:4px;text-align:left;vertical-align:top}th{background:#eef2ff;width:34%}h3{color:#4338ca}</style>${$('okBody').innerHTML}</body></html>`;
+  $('bPdf').disabled=true;loading(true,'Generating PDF…');
+  google.script.run.withSuccessHandler(f=>{loading(false);$('bPdf').disabled=false;
+    const a=document.createElement('a');a.href='data:application/pdf;base64,'+f.b64;a.download=f.name;document.body.appendChild(a);a.click();a.remove()
+  }).withFailureHandler(e=>{loading(false);$('bPdf').disabled=false;toast(e.message,1)}).makePdf(html,'Response_'+lastRes.ref);
+}
+
+/* new response / exit */
+function resetForm(){
+  editMode=false;sel={};mtSel=[];lastRes=null;
+  document.querySelectorAll('#app input:not([type=checkbox]),#app select,#app textarea,#mEdit input,#mEdit select').forEach(e=>{e.value='';e.disabled=false;e.classList.remove('invalid')});
+  $('oasisNA').checked=false;
+  document.querySelectorAll('.cls').forEach(el=>el.classList.remove('on','invalid'));
+  document.querySelectorAll('#mtLevels .chip').forEach(c=>c.classList.remove('on'));
+  document.querySelectorAll('.seg button').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.seg').forEach(g=>g.classList.remove('invalid'));
+  $('mtBox').classList.add('hide');$('editBanner').classList.add('hide');
+  C.diffs.concat(C.texts).forEach(x=>cnt(x.k));ORD.forEach((o,i)=>needClass(i));
+  step=0;show();
+}
+function newResponse(){resetForm();closeM('mOk');closeM('mPrev');$('exitCard').style.display='none';$('app').style.display='block';window.scrollTo({top:0,behavior:'smooth'})}
+function exitApp(){closeM('mOk');closeM('mPrev');$('app').style.display='none';$('exitCard').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});try{window.top.close()}catch(e){}}
+
+/* edit flow */
+function openEdit(){$('mEdit').classList.add('show')}
+function loadEdit(){
+  const s=$('eSession').value,w=$('eWa').value;if(!s||w.length!==10){toast('Select session and enter 10 digit WhatsApp number',1);return}
+  loading(true,'Finding your response…');
+  google.script.run.withSuccessHandler(r=>{loading(false);if(!r.ok){toast(r.msg,1);return}fillForm(r.data);closeM('mEdit')})
+   .withFailureHandler(e=>{loading(false);toast(e.message,1)}).getForEdit(s,w);
+}
+function fillForm(d){
+  editMode=true;$('editBanner').classList.remove('hide');
+  const set=(id,v)=>$(id).value=v||'';
+  ['session','email','name','oasis','whatsapp','designation','appointment','school','subject','prevLevel','lastTrainDate','lastTrainLevel'].forEach(k=>set(k,d[k]));
+  $('session').disabled=true;$('whatsapp').disabled=true;
+  $('oasisNA').checked=!!d.oasisNA;$('oasis').disabled=!!d.oasisNA;
+  segSet('zonal',d.zonal);segSet('isMT',d.isMT);segSet('mtGroup',d.mtGroup);
+  sel={};document.querySelectorAll('.cls').forEach(el=>{el.classList.remove('on');const i=el.querySelector('input');if(i)i.value=''});
+  d.classes.forEach(c=>{sel[c.cls]=c.periods;const el=document.querySelector(`.cls[data-c="${c.cls}"]`);if(el){el.classList.add('on');const i=el.querySelector('input');if(i)i.value=c.periods}});
+  mtSel=(d.mtLevels||[]).slice();document.querySelectorAll('#mtLevels .chip').forEach(ch=>ch.classList.toggle('on',mtSel.indexOf(ch.dataset.v)>-1));
+  refreshNeedClasses();
+  d.needs.forEach((n,i)=>{set('nc'+i,n.cls);set('nn'+i,n.chNo);set('nm'+i,n.chName);set('nt'+i,n.topic);set('nl'+i,n.level);needClass(i)});
+  C.diffs.forEach(x=>{set('t_'+x.k,d.diff[x.k]);cnt(x.k)});C.texts.forEach(x=>{set('t_'+x.k,d.txt[x.k]);cnt(x.k)});
+  step=0;show();toast('Your response is loaded. Make changes and submit.');
+}
+</script>
+</body></html>
