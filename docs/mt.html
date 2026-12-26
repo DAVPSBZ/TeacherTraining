@@ -63,6 +63,8 @@ body.mobile{max-width:400px;margin:14px auto;border:10px solid #111827;border-ra
 body.mobile .form-grid,body.mobile .trainer-grid{grid-template-columns:1fr}
 body.mobile .hero h1{font-size:30px}
 @media(max-width:600px){.form-grid{grid-template-columns:1fr}#viewMode{display:none}}
+.school-head{grid-column:1/-1;margin:12px 0 0;padding:9px 16px;border-radius:12px;font-size:20px;color:#fff;background:linear-gradient(120deg,var(--a),var(--b));overflow-wrap:anywhere}
+.subject-head{grid-column:1/-1;margin:0;padding-bottom:4px;font:700 18px 'Baloo 2',sans-serif;border-bottom:2px solid var(--a)}
 </style>
 
 
@@ -370,7 +372,25 @@ if(!data.length){
 grid.innerHTML='<div class="empty"><div class="empty-icon">👥</div><h3>No LIVE Trainers Found</h3><p>There are no matching published trainers.</p></div>';
 return;
 }
-data.forEach((trainer,index)=>{
+const key=v=>String(v||"").trim();
+const sorted=[...data].sort((x,y)=>["school","subject","name"].reduce((r,f)=>r||key(x[f]).localeCompare(key(y[f])),0));
+let school0=null,subject0=null;
+const heading=(tag,cls,text)=>{
+const el=document.createElement(tag);
+el.className=cls;
+el.textContent=text;
+grid.appendChild(el);
+};
+sorted.forEach((trainer,index)=>{
+if(key(trainer.school)!==school0){
+school0=key(trainer.school);
+subject0=null;
+heading("h3","school-head","🏫 "+school0);
+}
+if(key(trainer.subject)!==subject0){
+subject0=key(trainer.subject);
+heading("h4","subject-head","📘 "+subject0);
+}
 const card=document.createElement("article");
 card.className="trainer-card";
 card.style.animationDelay=(index*.04)+"s";
