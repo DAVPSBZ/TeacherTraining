@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teacher Training Dashboard | DAV Bihar Zone J</title>
+<style>
+:root{--bg:#eef1f8;--card:#fff;--ink:#141c3a;--mute:#59627f;--line:#d5daea;--navy:#17255a;--gold:#f2b705;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1430;--card:#19214a;--ink:#eef0fb;--mute:#aab2d5;--line:#303a6b;--navy:#0a0f26;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:var(--navy);color:#fff;border-bottom:5px solid var(--gold);padding:18px 16px}
+.bar{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+h1{font:700 1.5rem/1.2 Georgia,serif}
+header p{opacity:.8;font-size:.9rem}
+button,input{font:inherit;border-radius:8px;border:1px solid var(--line);padding:8px 14px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#141c3a;font-weight:700}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.group{display:flex;gap:6px;flex-wrap:wrap}
+#stage{margin:20px auto;padding:0 14px;max-width:1200px;container-type:inline-size;transition:max-width .25s}
+#stage.tab{max-width:768px}
+#stage.mobile{max-width:390px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+#q{flex:1;min-width:200px}
+#grid{display:grid;gap:14px;grid-template-columns:1fr}
+@container(min-width:600px){#grid{grid-template-columns:repeat(2,1fr)}}
+@container(min-width:900px){#grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.icon{font-size:2rem}
+h2{font-size:1.15rem}
+.card p{color:var(--mute);flex:1}
+.acts{display:flex;gap:8px}
+.acts>*{flex:1;text-align:center}
+.open{background:var(--ink);color:var(--card);text-decoration:none;border-radius:8px;padding:8px}
+dialog{margin:auto;width:96vw;height:94vh;max-width:96vw;max-height:94vh;border:0;border-radius:12px;background:var(--bg);color:var(--ink);padding:10px}
+dialog[open]{display:flex;flex-direction:column;gap:10px}
+dialog::backdrop{background:#000a}
+.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+iframe{flex:1;width:100%;margin:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+dialog.tab iframe{max-width:768px}
+dialog.mobile iframe{max-width:390px}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div><h1>Teacher Training Dashboard</h1><p>DAV Public Schools, Bihar Zone J</p></div>
+  <div class="group views" aria-label="Screen view"></div>
+</div></header>
+
+<main id="stage">
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search pages" aria-label="Search pages">
+    <div class="group" id="filters"></div>
+  </div>
+  <div id="grid"></div>
+</main>
+
+<dialog id="dlg">
+  <div class="top"><strong id="name"></strong><div class="group views"></div>
+  <div class="group"><button id="newtab">Open in new tab</button><button id="close">Close</button></div></div>
+  <iframe id="frame" title="Page preview"></iframe>
+</dialog>
+
+<script>
+// Edit this list to add or change cards: [file, icon, title, description, group, colour]
+const PAGES = [
+ ["index.html","📝","Training needs proforma","Teachers and master trainers submit their training needs.","Teachers","#2f6fed"],
+ ["SchReg.html","🏫","Teacher data entry","Add school teachers one by one or upload them from Excel.","Schools","#0f9d76"],
+ ["mt.html","🎓","Master trainers","Register as a trainer and view the trainer directory.","Teachers","#8b4fd6"],
+ ["Schedule.html","📅","Schedule and working papers","Upload and download workshop schedules and working papers.","Teachers","#e0701b"],
+ ["Feedback.html","⭐","Session feedback","Give feedback for up to four training sessions.","Teachers","#d6407a"],
+ ["Report.html","📋","Training organiser","Registration lists, attendance sheets and observation forms.","Office","#0d8ea8"],
+ ["admin.html","🔐","Admin dashboard","Training need responses, summaries and downloads.","Office","#c0392b"]
+];
+const $ = s => document.querySelector(s);
+const save = (k,v) => { try{localStorage.setItem(k,v)}catch(e){} };
+const load = k => { try{return localStorage.getItem(k)}catch(e){return null} };
+let group = "All", current = "";
+
+function setView(v){
+  $("#stage").className = $("#dlg").className = v;
+  document.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
+  save("view", v);
+}
+document.querySelectorAll(".views").forEach(box => {
+  [["pc","🖥️ PC"],["tab","📱 Tab"],["mobile","📲 Mobile"]].forEach(([v,t]) => {
+    const b = document.createElement("button");
+    b.dataset.v = v; b.textContent = t; b.onclick = () => setView(v);
+    box.append(b);
+  });
+});
+
+function render(){
+  const q = $("#q").value.toLowerCase();
+  const list = PAGES.filter(p => (group === "All" || p[4] === group) && (p[2]+p[3]).toLowerCase().includes(q));
+  $("#grid").innerHTML = list.map(([f,i,t,d,,c]) => `
+    <article class="card" style="--c:${c}">
+      <span class="icon">${i}</span><h2>${t}</h2><p>${d}</p>
+      <div class="acts"><a class="open" href="${f}" target="_blank" rel="noopener">Open</a>
+      <button data-f="${f}" data-t="${t}">Preview</button></div>
+    </article>`).join("") || "<p>No page matches. Clear the search or choose All.</p>";
+}
+["All","Teachers","Schools","Office"].forEach(g => {
+  const b = document.createElement("button");
+  b.textContent = g; b.setAttribute("aria-pressed", g === group);
+  b.onclick = () => {
+    group = g;
+    [...$("#filters").children].forEach(x => x.setAttribute("aria-pressed", x === b));
+    render();
+  };
+  $("#filters").append(b);
+});
+$("#q").oninput = render;
+$("#grid").onclick = e => {
+  const b = e.target.closest("[data-f]");
+  if(!b) return;
+  current = b.dataset.f;
+  $("#name").textContent = b.dataset.t;
+  $("#frame").src = current;
+  $("#dlg").showModal();
+};
+$("#close").onclick = () => $("#dlg").close();
+$("#dlg").onclose = () => $("#frame").src = "about:blank";
+$("#newtab").onclick = () => window.open(current, "_blank", "noopener");
+
+render();
+setView(load("view") || (innerWidth < 600 ? "mobile" : innerWidth < 1000 ? "tab" : "pc"));
+</script>
+</body>
+</html>
