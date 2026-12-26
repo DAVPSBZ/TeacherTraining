@@ -1,0 +1,1200 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<title>Training Highlights Portal</title>
+<link rel="icon" href="https://davrecruit.davcmc.in/assets/img/logo.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --p:#5145cd;
+  --q:#a855f7;
+  --dark:#111936;
+  --bg:#f3f4ff;
+  --muted:#718096;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Poppins,sans-serif;
+  background:
+    radial-gradient(circle at 10% 10%,#ddd6fe 0,transparent 30%),
+    radial-gradient(circle at 90% 30%,#fce7f3 0,transparent 30%),
+    #f5f7ff;
+  color:var(--dark);
+}
+button,input,select{font-family:inherit}
+.header{
+  padding:34px 15px 39px;
+  text-align:center;
+  color:white;
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(115deg,#101a40,#4936c5,var(--q));
+}
+.header:before,.header:after{
+  content:"";
+  position:absolute;
+  width:240px;height:240px;
+  border:1px solid #ffffff30;
+  border-radius:50%;
+  animation:orbit 12s linear infinite;
+}
+.header:before{top:-150px;left:8%}
+.header:after{bottom:-170px;right:10%;animation-direction:reverse}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.header h1{
+  position:relative;
+  margin:0;
+  font-size:clamp(23px,4vw,38px);
+  font-weight:800;
+  letter-spacing:1px;
+}
+.header p{position:relative;font-size:13px;opacity:.85}
+.nav{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:20px 10px;
+}
+.tab{
+  border:1px solid #ffffff;
+  background:#fff;
+  color:var(--p);
+  padding:12px 24px;
+  border-radius:50px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 7px 22px #332e8120;
+  transition:.3s;
+}
+.tab:hover{transform:translateY(-4px)}
+.tab.active{
+  background:linear-gradient(120deg,var(--p),var(--q));
+  color:white;
+}
+.container{width:min(1100px,95%);margin:auto}
+.panel{
+  background:#ffffffed;
+  backdrop-filter:blur(15px);
+  border:1px solid #ffffff;
+  border-radius:24px;
+  padding:clamp(16px,3vw,30px);
+  margin-bottom:30px;
+  box-shadow:0 15px 50px #312e8115;
+  animation:panelIn .6s ease;
+}
+@keyframes panelIn{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+h2{font-size:21px;color:var(--head);margin:0 0 23px}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:17px;
+}
+.field{min-width:0}
+.full{grid-column:1/-1}
+label{
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:8px;
+  color:#374151;
+}
+input,select{
+  height:49px;
+  width:100%;
+  min-width:0;
+  padding:0 13px;
+  border:1.5px solid #e1e4fa;
+  border-radius:12px;
+  background:#fafaff;
+  outline:none;
+  color:#25204f;
+  font-size:14px;
+  transition:.2s;
+}
+input:focus,select:focus{
+  border-color:#8064ef;
+  box-shadow:0 0 0 4px #8064ef18;
+}
+.drop{
+  padding:22px 12px;
+  border:2px dashed #a78bfa;
+  border-radius:18px;
+  text-align:center;
+  background:linear-gradient(135deg,#f5f3ff,#fdf2f8);
+  transition:.3s;
+}
+.drop:hover{
+  border-color:var(--p);
+  transform:translateY(-3px);
+  box-shadow:0 10px 25px #5145cd16;
+}
+.drop-icon{font-size:35px}
+.drop strong{display:block;font-size:15px;margin:6px}
+.drop p{font-size:12px;color:#718096;margin:5px}
+.file{
+  display:block;
+  height:auto;
+  border:0;
+  background:none;
+  padding:10px;
+  max-width:100%;
+}
+.file-info{
+  font-size:12px;
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
+.btn{
+  border:0;
+  padding:12px 22px;
+  border-radius:12px;
+  cursor:pointer;
+  font-size:13px;
+  font-weight:700;
+  transition:.3s;
+}
+.btn:hover:not(:disabled){
+  transform:translateY(-4px);
+  box-shadow:0 9px 22px #5145cd35;
+}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:linear-gradient(110deg,var(--p),var(--q));color:white}
+.dark{background:#182347;color:white}
+.red{background:#dc2626;color:white}
+.actions{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:23px;
+}
+.progress{
+  display:none;
+  margin-top:22px;
+  padding:17px;
+  background:#f5f3ff;
+  border-radius:16px;
+}
+.progress-track{
+  height:12px;
+  border-radius:30px;
+  overflow:hidden;
+  background:#ddd6fe;
+  margin:12px 0;
+}
+.progress-bar{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#4338ca,#c026d3,#ec4899);
+  transition:width .25s;
+}
+#status{font-size:12px;overflow-wrap:anywhere}
+.filters{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+}
+.filters input,.filters select{height:45px}
+.heading-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:20px;
+}
+.heading-row h2{margin:0}
+.pill{
+  padding:8px 14px;
+  border-radius:40px;
+  background:#ede9fe;
+  color:#5b21b6;
+  font-size:12px;
+  font-weight:700;
+}
+.viewer{
+  background:#080b19;
+  position:relative;
+  overflow:hidden;
+  border-radius:20px;
+  min-height:250px;
+  box-shadow:0 15px 40px #0f172a30;
+  isolation:isolate;
+}
+.stage{
+  width:100%;
+  min-height:250px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+}
+.stage img{
+  display:block;
+  width:100%;
+  height:min(68vh,650px);
+  object-fit:contain;
+  animation:cinema .85s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes cinema{
+  0%{opacity:0;transform:scale(1.15) translateX(35px);filter:blur(9px)}
+  100%{opacity:1;transform:scale(1) translateX(0);filter:blur(0)}
+}
+.stage iframe{
+  display:block;
+  width:100%;
+  height:min(65vh,590px);
+  border:0;
+  background:#000;
+}
+.navbtn{
+  position:absolute;
+  z-index:5;
+  top:50%;
+  transform:translateY(-50%);
+  width:48px;height:48px;
+  border:1px solid #ffffff55;
+  color:white;
+  background:#ffffff26;
+  backdrop-filter:blur(12px);
+  border-radius:50%;
+  font-size:21px;
+  cursor:pointer;
+  transition:.3s;
+}
+.navbtn:hover{
+  background:#7c3aed;
+  transform:translateY(-50%) scale(1.13);
+}
+.prev{left:13px}
+.next{right:13px}
+.viewer-top{
+  position:absolute;
+  z-index:6;
+  top:12px;
+  left:12px;
+  right:12px;
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  pointer-events:none;
+}
+.viewer-top button{pointer-events:auto}
+.media-type{
+  background:#ffffff27;
+  backdrop-filter:blur(12px);
+  color:white;
+  padding:8px 13px;
+  border-radius:30px;
+  font-size:11px;
+  font-weight:700;
+}
+.media-actions{
+  display:flex;
+  gap:8px;
+}
+.iconbtn{
+  background:#ffffff30;
+  border:1px solid #ffffff55;
+  color:white;
+  border-radius:30px;
+  padding:9px 12px;
+  cursor:pointer;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:700;
+  backdrop-filter:blur(10px);
+}
+.iconbtn:hover{background:#7c3aed}
+.info{
+  padding:17px;
+  text-align:center;
+  background:linear-gradient(120deg,#f5f3ff,#fdf2f8);
+  border-radius:0 0 16px 16px;
+}
+.info strong{display:block;font-size:15px;color:var(--head)}
+.info small{display:block;color:#64748b;font-size:11px;margin-top:5px}
+.tags{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+.tags span{
+  padding:6px 11px;
+  border-radius:30px;
+  background:white;
+  color:#6d28d9;
+  font-size:10px;
+  font-weight:700;
+}
+.thumbs{
+  display:flex;
+  gap:11px;
+  overflow-x:auto;
+  padding:16px 3px;
+  scrollbar-width:thin;
+}
+.thumb{
+  position:relative;
+  flex:0 0 95px;
+  height:72px;
+  border:3px solid transparent;
+  border-radius:12px;
+  overflow:hidden;
+  cursor:pointer;
+  background:#ddd6fe;
+  transition:.3s;
+}
+.thumb:hover{transform:translateY(-5px) scale(1.05)}
+.thumb.active{
+  border-color:#7c3aed;
+  box-shadow:0 5px 16px #7c3aed50;
+}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb-play{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  color:white;
+  font-size:24px;
+  background:#0004;
+}
+.empty{
+  padding:55px 15px;
+  background:#f5f3ff;
+  border-radius:18px;
+  text-align:center;
+  color:#64748b;
+}
+.empty div{font-size:45px}
+.toast{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  z-index:100;
+  background:#172554;
+  color:white;
+  border-radius:13px;
+  padding:14px 20px;
+  max-width:calc(100% - 40px);
+  display:none;
+  box-shadow:0 10px 30px #0004;
+  font-size:13px;
+}
+.hidden{display:none!important}
+.footer{text-align:center;padding:20px;color:#718096;font-size:11px}
+@media(max-width:700px){
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+  .grid{grid-template-columns:1fr}
+  .full{grid-column:auto}
+  .tab{padding:10px 14px;font-size:12px}
+  .filters{grid-template-columns:1fr 1fr}
+  .stage img{height:44vh}
+  .stage iframe{height:40vh}
+  .navbtn{width:36px;height:36px;font-size:16px}
+  .thumb{flex-basis:76px;height:62px}
+  .iconbtn{padding:8px 9px;font-size:10px}
+}
+
+/* THEMES */
+:root{--head:#352c91;--card:#fff;--soft:#f3f1ff;--line:#e1e4fa;--h1:#101a40}
+[data-theme=saffron]{--p:#c2410c;--q:#b91c1c;--head:#9a3412;--bg:#fff7ed;--soft:#ffedd5;--line:#fed7aa;--h1:#7c2d12}
+[data-theme=emerald]{--p:#047857;--q:#0f766e;--head:#065f46;--bg:#ecfdf5;--soft:#d1fae5;--line:#a7f3d0;--h1:#022c22}
+[data-theme=ocean]{--p:#0369a1;--q:#1d4ed8;--head:#075985;--bg:#eff8ff;--soft:#dbeefe;--line:#bae0fd;--h1:#082f49}
+[data-theme=night]{--p:#6d5dfc;--q:#b45cf0;--head:#d6d3ff;--bg:#0d1024;--card:#171b35;--soft:#222747;--line:#343a66;--h1:#05061a;--dark:#eef0ff;--muted:#a5acd0;color-scheme:dark}
+body{background:radial-gradient(circle at 10% 10%,var(--soft),transparent 35%),var(--bg);min-height:100vh;transition:background-color .4s}
+.header{background:linear-gradient(115deg,var(--h1),var(--p),var(--q),var(--p));background-size:300% 300%;animation:flow 12s ease infinite;padding-top:14px}
+@keyframes flow{50%{background-position:100% 50%}}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;position:relative;z-index:2;margin-bottom:14px}
+.swatches{display:flex;gap:8px}
+.swatches button{width:28px;height:28px;border-radius:50%;border:2px solid #fff8;cursor:pointer;transition:transform .25s}
+.swatches button.on{transform:scale(1.25);border-color:#fff}
+.view{background:#ffffff26;color:#fff;border:1px solid #ffffff66;border-radius:30px;padding:8px 14px;font-weight:700;font-size:12px;cursor:pointer}
+.logo{width:86px;height:86px;margin:0 auto 10px;position:relative;animation:float 4s ease-in-out infinite}
+.logo img{position:absolute;inset:6px;width:74px;height:74px;object-fit:contain;background:#fff;border-radius:50%;padding:5px}
+.logo:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#fbbf24,#fff0,#fff,#fff0,#fbbf24);animation:orbit 4s linear infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.panel{background:var(--card);border-color:var(--line)}
+input,select,.tab,.tags span{background:var(--card);color:var(--dark);border-color:var(--line)}
+.tab.active{background:linear-gradient(120deg,var(--p),var(--q));color:#fff}
+.drop,.info,.empty,.progress,.pill,.progress-track{background:var(--soft);color:var(--dark)}
+.drop{border-color:var(--p)}
+label,.info strong{color:var(--dark)}
+.pill,.info small,.drop p,.tags span,.footer{color:var(--muted)}
+#uploadForm .field{animation:rise .5s backwards}
+#uploadForm .field:nth-child(2n){animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.drop-icon{display:inline-block}
+.drop:hover .drop-icon,.drop:focus-within .drop-icon{animation:float 1s ease-in-out infinite}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:200;pointer-events:none;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
+
+/* MOBILE VIEW (default) */
+body.m{max-width:460px;margin:0 auto;padding-bottom:calc(92px + env(safe-area-inset-bottom));box-shadow:0 0 60px #0002}
+.m .header{border-radius:0 0 30px 30px;padding-bottom:22px}
+.m .header h1{font-size:22px}
+.m .header p{font-size:11px;margin-bottom:0}
+.m .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;z-index:50;background:var(--card);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));flex-wrap:nowrap;box-shadow:0 -8px 30px #0002}
+.m .tab{flex:1;padding:12px 6px;font-size:12px;box-shadow:none}
+.m .tab:hover{transform:none}
+.m .container{width:94%;padding-top:14px}
+.m .panel{padding:16px;border-radius:22px}
+.m .grid{grid-template-columns:1fr}
+.m .full{grid-column:auto}
+.m input,.m select{height:52px;font-size:16px}
+.m .file{height:auto;font-size:13px}
+.m .filters{grid-template-columns:1fr 1fr;gap:8px}
+.m .btn{flex:1;padding:15px 10px}
+.m .stage img,.m .stage iframe{height:44vh}
+.m .navbtn{width:38px;height:38px;font-size:16px}
+.m .iconbtn{font-size:10px;padding:8px 9px}
+.m .toast{left:20px;right:20px;bottom:100px}
+
+/* COMPUTER VIEW */
+body.pc{min-width:1000px}
+.pc .grid{grid-template-columns:1fr 1fr}
+.pc .full{grid-column:1/-1}
+.pc .filters{grid-template-columns:repeat(4,1fr)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+
+<body class="m">
+
+<header class="header">
+  <div class="bar">
+    <div class="swatches" id="swatches"></div>
+    <button type="button" class="view" id="viewBtn"></button>
+  </div>
+  <div class="logo"><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="DAV logo"></div>
+  <h1>TRAINING HIGHLIGHTS</h1>
+  <p>Capture Moments • Celebrate Learning • Share Experiences</p>
+</header>
+
+<nav class="nav">
+  <button id="tabUpload" class="tab active"
+    onclick="showTab('upload')">⬆ Upload Highlights</button>
+  <button id="tabGallery" class="tab"
+    onclick="showTab('gallery')">🎬 View Gallery</button>
+</nav>
+
+<main class="container">
+
+<section id="uploadSection" class="panel">
+  <h2>📸 Share Your Training Moments</h2>
+
+  <form id="uploadForm" onsubmit="startUpload(event)">
+    <div class="grid">
+
+      <div class="field">
+        <label>Subject *</label>
+        <select id="subject" required>
+          <option value="">Select Subject</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Level *</label>
+        <select id="level" required>
+          <option value="">Select Level</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Training Date *</label>
+        <input type="date" id="trainingDate" required>
+      </div>
+
+      <div class="field">
+        <label>Session *</label>
+        <select id="session" required>
+          <option value="">Select Session</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Uploaded By *</label>
+        <select id="uploadedBy" required>
+          <option value="">Select Role</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Uploader Name *</label>
+        <input type="text" id="uploaderName"
+          placeholder="YOUR FULL NAME"
+          pattern="[A-Za-z ]+" required>
+      </div>
+
+      <div class="field full">
+        <label>Uploader School *</label>
+        <select id="school" required>
+          <option value="">Select School</option>
+        </select>
+      </div>
+
+      <div class="field full">
+        <div class="drop">
+          <div class="drop-icon">📷</div>
+          <strong>Upload Photographs</strong>
+          <p>Maximum 20 images • JPG, PNG, WEBP, GIF</p>
+          <input class="file" type="file" id="images"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            multiple>
+          <div id="imageInfo" class="file-info">No images selected</div>
+        </div>
+      </div>
+
+      <div class="field full">
+        <div class="drop">
+          <div class="drop-icon">🎥</div>
+          <strong>Upload Videos</strong>
+          <p>Maximum 10 videos • MP4, WEBM, MOV, 3GP</p>
+          <p>Maximum 250 MB per video (subject to quotas)</p>
+          <input class="file" type="file" id="videos"
+            accept="video/mp4,video/webm,video/quicktime,video/3gpp"
+            multiple>
+          <div id="videoInfo" class="file-info">No videos selected</div>
+        </div>
+      </div>
+
+      <div class="field full">
+        <div class="drop">
+          <div class="drop-icon">▶️</div>
+          <strong>Add YouTube Video</strong>
+          <p>Paste a YouTube video, Shorts or share link</p>
+          <input type="url" id="youtubeLink"
+            placeholder="https://www.youtube.com/watch?v=XXXXXXXXXXX">
+        </div>
+      </div>
+
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="uploadBtn" type="submit">
+        🚀 Submit Highlights
+      </button>
+      <button class="btn dark" type="reset">Reset Form</button>
+    </div>
+  </form>
+
+  <div class="progress" id="progressArea">
+    <strong id="progressTitle">Preparing upload...</strong>
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div id="status">Please wait...</div>
+  </div>
+</section>
+
+<section id="gallerySection" class="panel hidden">
+
+  <div class="heading-row">
+    <h2>🎞 Training Media Gallery</h2>
+    <span class="pill" id="mediaCounter">0 MEDIA</span>
+  </div>
+
+  <div class="filters">
+    <select id="filterSubject">
+      <option value="">All Subjects</option>
+    </select>
+    <select id="filterLevel">
+      <option value="">All Levels</option>
+    </select>
+    <input type="date" id="filterDate">
+    <select id="filterSession">
+      <option value="">All Sessions</option>
+    </select>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" onclick="loadGallery()">🔍 Search</button>
+    <button class="btn dark" onclick="resetFilters()">↻ Reset</button>
+  </div>
+
+  <div id="galleryContent" style="margin-top:25px">
+    <div class="empty">
+      <div>📷</div>
+      <strong>Welcome to Training Highlights</strong>
+      <p>Select your filters to explore the gallery.</p>
+    </div>
+  </div>
+
+</section>
+</main>
+
+<footer class="footer">
+  TRAINING HIGHLIGHTS MANAGEMENT SYSTEM
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Paste your Apps Script web app URL (ends with /exec). Needed only when hosted on GitHub.
+const API_URL = 'https://script.google.com/macros/s/AKfycbxAkxPKLz7SoXSndrkB_V6oTBbNQHb9YewTQruoAcdaavV4Vuu5H5VAlDI8NIiXftLv/exec';
+
+if(!(window.google && google.script)){
+  const runner=(ok,bad)=>new Proxy({},{get:(_,k)=>{
+    if(k==='withSuccessHandler') return f=>runner(f,bad);
+    if(k==='withFailureHandler') return f=>runner(ok,f);
+    return (...args)=>{
+      (API_URL
+        ? fetch(API_URL,{method:'POST',body:JSON.stringify({fn:k,args})}).then(r=>r.json())
+        : Promise.reject(new Error('Set API_URL in index.html first.')))
+      .then(r=>{ if(!r.ok) throw new Error(r.error); if(ok) ok(r.data); })
+      .catch(e=>{ if(bad) bad(e); });
+    };
+  }});
+  window.google={script:{run:runner()}};
+}
+</script>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const CHUNK_SIZE = 1024 * 1024;
+const MAX_SIZE = 250 * 1024 * 1024;
+
+let mediaList = [];
+let currentIndex = 0;
+let slideTimer = null;
+let busy = false;
+
+function toast(msg){
+  const t=$('toast');
+  t.textContent=msg;
+  t.style.display='block';
+  clearTimeout(t.timer);
+  t.timer=setTimeout(()=>t.style.display='none',4500);
+}
+
+function escapeHTML(v){
+  return String(v||'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;',
+    '"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+
+function populate(id,items,label){
+  const el=$(id);
+  el.innerHTML='';
+  const first=document.createElement('option');
+  first.value='';
+  first.textContent=label;
+  el.appendChild(first);
+  items.forEach(x=>{
+    const op=document.createElement('option');
+    op.value=x;
+    op.textContent=x;
+    el.appendChild(op);
+  });
+}
+
+function initialize(){
+  google.script.run
+    .withSuccessHandler(d=>{
+      populate('subject',d.subjects,'Select Subject');
+      populate('level',d.levels,'Select Level');
+      populate('session',d.sessions,'Select Session');
+      populate('uploadedBy',d.uploadedBy,'Select Role');
+      populate('school',d.schools,'Select School');
+
+      populate('filterSubject',d.subjects,'All Subjects');
+      populate('filterLevel',d.levels,'All Levels');
+      populate('filterSession',d.sessions,'All Sessions');
+
+      $('trainingDate').value=new Date().toLocaleDateString('en-CA');
+    })
+    .withFailureHandler(e=>toast(e.message))
+    .getMasterData();
+}
+
+$('uploaderName').addEventListener('input',function(){
+  const p=this.selectionStart;
+  this.value=this.value.toUpperCase();
+  this.setSelectionRange(p,p);
+});
+
+function checkFiles(){
+  const images=[...$('images').files];
+  const videos=[...$('videos').files];
+
+  $('imageInfo').textContent=images.length+' images selected';
+  $('videoInfo').textContent=videos.length+' videos selected';
+
+  if(images.length>20){
+    $('images').value='';
+    $('imageInfo').textContent='No images selected';
+    toast('Maximum 20 images allowed.');
+    return;
+  }
+
+  if(videos.length>10){
+    $('videos').value='';
+    $('videoInfo').textContent='No videos selected';
+    toast('Maximum 10 videos allowed.');
+    return;
+  }
+
+  for(const f of [...images,...videos]){
+    if(f.size>MAX_SIZE){
+      if(f.type.startsWith('image/')){
+        $('images').value='';
+        $('imageInfo').textContent='No images selected';
+      }else{
+        $('videos').value='';
+        $('videoInfo').textContent='No videos selected';
+      }
+      toast(f.name+' exceeds 250 MB.');
+      return;
+    }
+  }
+}
+$('images').addEventListener('change',checkFiles);
+$('videos').addEventListener('change',checkFiles);
+
+function showTab(name){
+  const upload=name==='upload';
+  $('uploadSection').classList.toggle('hidden',!upload);
+  $('gallerySection').classList.toggle('hidden',upload);
+  $('tabUpload').classList.toggle('active',upload);
+  $('tabGallery').classList.toggle('active',!upload);
+
+  if(upload) stopSlideshow();
+  else loadGallery();
+}
+
+function getDetails(){
+  return {
+    subject:$('subject').value,
+    level:$('level').value,
+    trainingDate:$('trainingDate').value,
+    session:$('session').value,
+    uploadedBy:$('uploadedBy').value,
+    uploaderName:$('uploaderName').value.trim().toUpperCase(),
+    school:$('school').value
+  };
+}
+
+function serverCall(method,args){
+  return new Promise((resolve,reject)=>{
+    const runner=google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject);
+    runner[method](...args);
+  });
+}
+
+function updateProgress(done,total,message){
+  const pct=total?Math.round(done/total*100):0;
+  $('progressBar').style.width=pct+'%';
+  $('progressTitle').textContent='Upload Progress: '+pct+'%';
+  $('status').textContent=message;
+}
+
+function readChunk(file,start,end){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>{
+      resolve(reader.result.split(',')[1]);
+    };
+    reader.onerror=()=>reject(new Error('Unable to read file.'));
+    reader.readAsDataURL(file.slice(start,end));
+  });
+}
+
+async function uploadLargeFile(file,details,completed,total){
+  const info=await serverCall('startResumableUpload',[
+    details,{
+      name:file.name,
+      mimeType:file.type,
+      size:file.size
+    }
+  ]);
+
+  let offset=0;
+
+  while(offset<file.size){
+    const end=Math.min(offset+CHUNK_SIZE,file.size);
+    const base64=await readChunk(file,offset,end);
+
+    const result=await serverCall('uploadChunk',[
+      details,
+      info.sessionUrl,
+      base64,
+      offset,
+      file.size,
+      info
+    ]);
+
+    offset=end;
+
+    updateProgress(
+      completed,
+      total,
+      file.name+' — '+Math.round(offset/file.size*100)+'%'
+    );
+
+    if(result.complete) return result;
+  }
+
+  throw new Error('Upload was not completed: '+file.name);
+}
+
+async function startUpload(e){
+  e.preventDefault();
+  if(busy)return;
+
+  if(!$('uploadForm').reportValidity())return;
+
+  const images=[...$('images').files];
+  const videos=[...$('videos').files];
+  const yt=$('youtubeLink').value.trim();
+
+  if(!images.length&&!videos.length&&!yt){
+    toast('Select images, videos or enter a YouTube link.');
+    return;
+  }
+
+  if(images.length>20||videos.length>10){
+    toast('Maximum 20 images and 10 videos allowed.');
+    return;
+  }
+
+  for(const f of images){
+    if(!f.type.startsWith('image/')||f.size>MAX_SIZE){
+      toast('Invalid image or image size: '+f.name);
+      return;
+    }
+  }
+
+  for(const f of videos){
+    if(!f.type.startsWith('video/')||f.size>MAX_SIZE){
+      toast('Invalid video or video size: '+f.name);
+      return;
+    }
+  }
+
+  if(yt){
+    const pattern=/^(https?:\/\/)?(www\.|m\.)?(youtube\.com|youtu\.be)\//i;
+    if(!pattern.test(yt)){
+      toast('Enter a valid YouTube link.');
+      return;
+    }
+  }
+
+  const details=getDetails();
+  const files=[...images,...videos];
+  const total=files.length+(yt?1:0);
+
+  busy=true;
+  $('uploadBtn').disabled=true;
+  $('progressArea').style.display='block';
+
+  let completed=0;
+  let errors=[];
+
+  for(const file of files){
+    try{
+      await uploadLargeFile(file,details,completed,total);
+    }catch(err){
+      errors.push(file.name+': '+(err.message||err));
+    }
+
+    completed++;
+    updateProgress(completed,total,file.name);
+  }
+
+  if(yt){
+    try{
+      await serverCall('saveYoutubeLink',[details,yt]);
+    }catch(err){
+      errors.push('YouTube: '+(err.message||err));
+    }
+
+    completed++;
+    updateProgress(completed,total,'YouTube link processed');
+  }
+
+  busy=false;
+  $('uploadBtn').disabled=false;
+
+  if(errors.length){
+    $('progressTitle').textContent='⚠ Upload completed with errors';
+    $('status').textContent=
+      (total-errors.length)+' successful. '+errors.join(' | ');
+    toast(errors.length+' item(s) failed. Check the upload status.');
+  }else{
+    $('progressBar').style.width='100%';
+    $('progressTitle').textContent='🎉 All Highlights Uploaded!';
+    $('status').textContent=completed+' media item(s) saved successfully.';
+    toast('All highlights uploaded successfully!');
+    confetti();
+
+    $('uploadForm').reset();
+    $('imageInfo').textContent='No images selected';
+    $('videoInfo').textContent='No videos selected';
+    $('trainingDate').value=new Date().toLocaleDateString('en-CA');
+  }
+}
+
+// GALLERY FILTERS
+function loadGallery(){
+  stopSlideshow();
+
+  $('galleryContent').innerHTML=
+    '<div class="empty"><div>⏳</div>Loading media...</div>';
+
+  google.script.run
+    .withSuccessHandler(data=>{
+      mediaList=data||[];
+      currentIndex=0;
+      renderGallery();
+    })
+    .withFailureHandler(e=>{
+      $('galleryContent').innerHTML=
+        '<div class="empty">Error: '+escapeHTML(e.message)+'</div>';
+    })
+    .getHighlights({
+      subject:$('filterSubject').value,
+      level:$('filterLevel').value,
+      trainingDate:$('filterDate').value,
+      session:$('filterSession').value
+    });
+}
+
+function resetFilters(){
+  $('filterSubject').value='';
+  $('filterLevel').value='';
+  $('filterDate').value='';
+  $('filterSession').value='';
+  loadGallery();
+}
+
+function renderGallery(){
+  $('mediaCounter').textContent=mediaList.length+' MEDIA';
+
+  if(!mediaList.length){
+    $('galleryContent').innerHTML=
+      '<div class="empty"><div>📭</div><strong>No Highlights Found</strong><p>Try other filters.</p></div>';
+    return;
+  }
+
+  $('galleryContent').innerHTML=`
+    <div class="viewer">
+      <div class="viewer-top">
+        <span class="media-type" id="mediaType"></span>
+        <div class="media-actions">
+          <a class="iconbtn" id="downloadBtn" target="_blank" rel="noopener">⬇ Download</a>
+          <button class="iconbtn" onclick="fullScreen()">⛶ Full Screen</button>
+        </div>
+      </div>
+
+      <button class="navbtn prev" onclick="changeSlide(-1)">❮</button>
+      <div class="stage" id="stage"></div>
+      <button class="navbtn next" onclick="changeSlide(1)">❯</button>
+    </div>
+
+    <div class="info" id="mediaInfo"></div>
+    <div class="thumbs" id="thumbs"></div>
+  `;
+
+  renderSlide();
+  renderThumbnails();
+  startSlideshow();
+}
+
+function renderSlide(){
+  const item=mediaList[currentIndex];
+  if(!item)return;
+
+  const stage=$('stage');
+
+  if(item.type==='Image'){
+    stage.innerHTML=`
+      <img src="${escapeHTML(item.previewUrl)}"
+        alt="${escapeHTML(item.name)}"
+        onerror="this.alt='Image preview unavailable'">
+    `;
+  }else{
+    stage.innerHTML=`
+      <iframe src="${escapeHTML(item.previewUrl)}"
+        title="${escapeHTML(item.name)}"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowfullscreen></iframe>
+    `;
+  }
+
+  $('mediaType').textContent=item.type.toUpperCase();
+
+  const download=$('downloadBtn');
+  download.href=item.downloadUrl;
+  download.textContent=item.type==='YouTube'?'▶ Open YouTube':'⬇ Download';
+  download.download=item.type==='YouTube'?'':item.name;
+
+  $('mediaInfo').innerHTML=`
+    <strong>${escapeHTML(item.name)}</strong>
+    <small>${escapeHTML(item.uploadedAt)} · Uploaded by ${escapeHTML(item.uploaderName)}</small>
+    <div class="tags">
+      <span>${escapeHTML(item.subject)}</span>
+      <span>${escapeHTML(item.level)}</span>
+      <span>${escapeHTML(item.trainingDate)}</span>
+      <span>${escapeHTML(item.session)}</span>
+      <span>${escapeHTML(item.school)}</span>
+    </div>
+  `;
+
+  [...$('thumbs').children].forEach((el,i)=>{
+    el.classList.toggle('active',i===currentIndex);
+  });
+
+  const active=$('thumbs').children[currentIndex];
+  if(active)active.scrollIntoView({
+    behavior:'smooth',block:'nearest',inline:'nearest'
+  });
+}
+
+function renderThumbnails(){
+  $('thumbs').innerHTML=mediaList.map((m,i)=>{
+    let image='';
+
+    if(m.type==='Image'){
+      image=`<img src="${escapeHTML(m.previewUrl)}" alt="Photo">`;
+    }else if(m.type==='YouTube'){
+      image=`<img src="https://img.youtube.com/vi/${encodeURIComponent(m.id)}/hqdefault.jpg" alt="YouTube">`;
+    }else{
+      image=`<div class="thumb-play">▶</div>`;
+    }
+
+    return `<div class="thumb ${i===0?'active':''}"
+      onclick="selectSlide(${i})">${image}</div>`;
+  }).join('');
+}
+
+function selectSlide(i){
+  currentIndex=i;
+  renderSlide();
+  startSlideshow();
+}
+
+function changeSlide(dir){
+  if(!mediaList.length)return;
+  currentIndex=(currentIndex+dir+mediaList.length)%mediaList.length;
+  renderSlide();
+  startSlideshow();
+}
+
+function stopSlideshow(){
+  clearInterval(slideTimer);
+  slideTimer=null;
+}
+
+function startSlideshow(){
+  stopSlideshow();
+
+  if(mediaList.length<2)return;
+
+  slideTimer=setInterval(()=>{
+    if(document.hidden)return;
+
+    const item=mediaList[currentIndex];
+    if(item && item.type!=='Image')return;
+
+    currentIndex=(currentIndex+1)%mediaList.length;
+    renderSlide();
+  },5000);
+}
+
+function fullScreen(){
+  const el=document.querySelector('.viewer');
+  if(!el)return;
+
+  if(el.requestFullscreen)el.requestFullscreen();
+}
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){
+    stopSlideshow();
+  }else if(!$('gallerySection').classList.contains('hidden')){
+    startSlideshow();
+  }
+});
+
+// THEMES, VIEW SWITCH, EFFECTS
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const THEMES={royal:'#5145cd',saffron:'#ea580c',emerald:'#059669',ocean:'#0284c7',night:'#111428'};
+
+function setTheme(name){
+  if(!THEMES[name]) name='royal';
+  document.documentElement.dataset.theme=name;
+  [...$('swatches').children].forEach(b=>b.classList.toggle('on',b.title===name));
+  store.set('theme',name);
+}
+Object.entries(THEMES).forEach(([name,color])=>{
+  const b=document.createElement('button');
+  b.type='button'; b.title=name; b.setAttribute('aria-label',name+' theme');
+  b.style.background=color; b.onclick=()=>setTheme(name);
+  $('swatches').appendChild(b);
+});
+
+function setView(v){
+  document.body.className=v;
+  $('viewBtn').textContent=v==='m'?'🖥 Computer view':'📱 Mobile view';
+  document.querySelector('meta[name=viewport]').content=
+    v==='m'?'width=device-width,initial-scale=1,viewport-fit=cover':'width=1100';
+  store.set('view',v);
+}
+$('viewBtn').onclick=()=>setView(document.body.className==='m'?'pc':'m');
+setTheme(store.get('theme'));
+setView(store.get('view')==='pc'?'pc':'m');
+
+function confetti(){
+  for(let i=0;i<60;i++){
+    const c=document.createElement('i');
+    c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background=`hsl(${Math.random()*360},85%,60%)`;
+    c.style.animationDelay=Math.random()*.7+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3500);
+  }
+}
+
+$('uploadForm').addEventListener('reset',()=>setTimeout(()=>{
+  $('imageInfo').textContent='No images selected';
+  $('videoInfo').textContent='No videos selected';
+  $('trainingDate').value=new Date().toLocaleDateString('en-CA');
+}));
+
+// Swipe between photos on touch screens
+let touchX=null;
+$('galleryContent').addEventListener('touchstart',e=>{
+  touchX=e.target.closest('.stage')?e.touches[0].clientX:null;
+},{passive:true});
+$('galleryContent').addEventListener('touchend',e=>{
+  if(touchX===null)return;
+  const dx=e.changedTouches[0].clientX-touchX;
+  if(Math.abs(dx)>50) changeSlide(dx<0?1:-1);
+},{passive:true});
+
+initialize();
+</script>
+</body>
+</html>
