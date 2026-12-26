@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -65,6 +66,18 @@ body.mobile .hero h1{font-size:30px}
 @media(max-width:600px){.form-grid{grid-template-columns:1fr}#viewMode{display:none}}
 .school-head{grid-column:1/-1;margin:12px 0 0;padding:9px 16px;border-radius:12px;font-size:20px;color:#fff;background:linear-gradient(120deg,var(--a),var(--b));overflow-wrap:anywhere}
 .subject-head{grid-column:1/-1;margin:0;padding-bottom:4px;font:700 18px 'Baloo 2',sans-serif;border-bottom:2px solid var(--a)}
+.dash{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));margin-bottom:22px}
+.dash-box{border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}
+.dash-box.wide{grid-column:1/-1}
+.dash-box h3{margin:0 0 10px}
+.tiles{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
+.tile{text-align:center;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--a) 13%,transparent);overflow-wrap:anywhere;font-size:13px}
+.tile strong{display:block;font:800 28px 'Baloo 2',sans-serif}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:center}
+th,td{border:1px solid var(--line);padding:8px 10px}
+tr:first-child th,tr:last-child th{background:color-mix(in srgb,var(--a) 18%,transparent)}
+tr th:first-child{text-align:left;min-width:150px}
 </style>
 
 
@@ -139,6 +152,7 @@ body.mobile .hero h1{font-size:30px}
 <input id="search" class="search-box" type="search" placeholder="🔍 Search name, school or subject...">
 </div>
 <div class="stats"><div class="stat" id="trainerCount">0 LIVE Trainers</div></div>
+<div id="dash" class="dash"></div>
 <div id="trainerGrid" class="trainer-grid"><div class="empty">⏳ Loading trainers...</div></div>
 </section>
 </main>
@@ -365,7 +379,58 @@ link.textContent=text;
 return link;
 }
 
+function make(tag,text,cls){
+const el=document.createElement(tag);
+if(text!==undefined) el.textContent=text;
+if(cls) el.className=cls;
+return el;
+}
+
+function renderDashboard(data){
+const dash=document.getElementById("dash");
+dash.innerHTML="";
+if(!data.length) return;
+const clean=v=>String(v||"").trim();
+const levelsOf=t=>clean(t.levels).split(",").map(clean).filter(Boolean);
+const count=list=>list.reduce((m,v)=>m.set(v,(m.get(v)||0)+1),new Map());
+const sorted=m=>[...m].sort((a,b)=>a[0].localeCompare(b[0]));
+const box=(title,cls)=>{
+const el=make("div",undefined,"dash-box "+(cls||""));
+el.appendChild(make("h3",title));
+dash.appendChild(el);
+return el;
+};
+[["Subject-wise count",data.map(t=>clean(t.subject))],["Level-wise count",data.flatMap(levelsOf)]].forEach(([title,list])=>{
+const el=box(title);
+const tiles=make("div",undefined,"tiles");
+sorted(count(list)).forEach(([name,n])=>{
+const tile=make("div",undefined,"tile");
+tile.append(make("strong",n),make("span",name));
+tiles.appendChild(tile);
+});
+el.appendChild(tiles);
+});
+const subjects=[...new Set(data.map(t=>clean(t.subject)))].sort();
+const table=make("table");
+const row=(tag,cells)=>{
+const tr=make("tr");
+cells.forEach((c,i)=>tr.appendChild(make(i?tag:"th",c)));
+table.appendChild(tr);
+};
+row("th",["School",...subjects,"Total"]);
+sorted(count(data.map(t=>clean(t.school)))).forEach(([school,total])=>{
+const c=count(data.filter(t=>clean(t.school)===school).map(t=>clean(t.subject)));
+row("td",[school,...subjects.map(s=>c.get(s)||0),total]);
+});
+const all=count(data.map(t=>clean(t.subject)));
+row("th",["Total",...subjects.map(s=>all.get(s)),data.length]);
+const scroll=make("div",undefined,"table-scroll");
+scroll.appendChild(table);
+box("School-wise, subject-wise count","wide").appendChild(scroll);
+}
+
 function renderTrainers(data){
+renderDashboard(data);
 const grid=document.getElementById("trainerGrid");
 grid.innerHTML="";
 if(!data.length){
