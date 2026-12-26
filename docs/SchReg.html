@@ -65,13 +65,28 @@ dialog{border:0;border-radius:24px;padding:24px;max-width:380px;width:92%;text-a
 dialog[open]{animation:pop .5s cubic-bezier(.2,1.7,.4,1)}dialog::backdrop{background:#0d1b45aa;backdrop-filter:blur(5px)}
 #pIcon{font-size:64px;animation:float 1.6s ease-in-out infinite}#pIcon.wait{animation:turn 1s linear infinite}
 @keyframes turn{to{transform:rotate(360deg)}}#pText{white-space:pre-line;max-height:40vh;overflow:auto}
+.tour{display:grid;grid-template-columns:200px 1fr;width:min(720px,100%);background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px #0009;animation:pop .7s cubic-bezier(.2,1.5,.4,1)}
+.side{background:linear-gradient(160deg,#7b5cff,#ff4d8d,#f2a900);color:#fff;padding:20px;text-align:center}.side img{background:#fff;border-radius:50%}
+#tDots{text-align:left;padding:0;list-style:none}#tDots li{padding:7px 10px;border-radius:20px;opacity:.75;transition:.4s}#tDots li.on{background:#fff;color:var(--ink);opacity:1;transform:translateX(8px);font-weight:600}
+.stage{padding:20px;text-align:center}.stage svg{width:100%;border-radius:16px}.meter{height:8px;background:#eef2f9;border-radius:8px;margin-bottom:12px}.meter i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#7b5cff,#ff4d8d);transition:width .5s}
+#slide.move{animation:swipe .5s}@keyframes swipe{from{opacity:0;transform:translateX(60px)}}
+@media(max-width:600px){.tour{grid-template-columns:1fr}#tDots{display:none}}
+#totals .tile{color:#fff;border-radius:20px;padding:14px;text-align:center;box-shadow:0 10px 24px #0005;animation:pop .6s both}
+.tile:nth-child(1){background:linear-gradient(135deg,#7b5cff,#3b2a98)}.tile:nth-child(2){background:linear-gradient(135deg,#ff4d8d,#a3195b)}.tile:nth-child(3){background:linear-gradient(135deg,#0fa3a3,#0b5563)}
+#totals{margin-bottom:14px}
+.chip{display:inline-flex;gap:8px;align-items:center;animation:pop .5s both;background:linear-gradient(135deg,#eef2f9,#ffe9b0)}.chip b{background:var(--ink);color:#fff;border-radius:20px;padding:0 9px}.chip.on{background:var(--gold)}
+.drop{text-align:center;outline:3px dashed #7b5cff;outline-offset:-12px;padding:26px}.drop input{max-width:300px;margin:8px auto}
+.help-head{grid-column:1/-1;margin:0;padding:14px;text-align:center;font-size:1.9rem;font-weight:800;color:var(--ink);background:linear-gradient(90deg,#f2a900,#fff3a0,#ff8a3d,#f2a900);background-size:300%;animation:run 3s linear infinite,glow 1.4s ease-in-out infinite alternate}
+@keyframes glow{from{text-shadow:0 0 4px #fff}to{text-shadow:0 0 16px #fff,0 0 26px #fff}}
+@media(prefers-reduced-motion:reduce){.help-head{animation:none}}
 </style>
 </head>
 <body>
-<div id="splash"><div class="card">
- <img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="Logo" height="80">
- <h2 id="tTitle"></h2><div id="tArt"></div><p id="tText"></p>
- <button id="tBack">Back</button><button id="tNext" class="go">Next</button><button id="tSkip">Skip</button>
+<div id="splash"><div class="tour">
+ <h2 class="help-head">💡 Help - How To Use</h2>
+ <div class="side"><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="Logo" height="70"><ol id="tDots"></ol></div>
+ <div class="stage"><div class="meter"><i id="tBar"></i></div><div id="slide"><div id="tArt"></div><h2 id="tTitle"></h2><p id="tText"></p></div>
+ <button id="tBack">← Back</button><button id="tNext" class="go">Next →</button><button id="tSkip">Skip</button></div>
 </div></div>
 <header>
  <img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="">
@@ -83,7 +98,16 @@ dialog[open]{animation:pop .5s cubic-bezier(.2,1.7,.4,1)}dialog::backdrop{backgr
 <main>
 <div class="card" id="status" role="status">Loading portal…</div>
 <section id="entry">
- <form class="card" id="form" autocomplete="off">
+ <div class="grid" id="totals"></div>
+ <div class="card"><h3>🏫 School-wise total</h3><div id="bySchool"></div>
+  <h3>📚 Subject-wise total (tap a subject)</h3><div id="bySubject"></div><div class="scroll" id="detail"></div></div>
+ <div class="card drop">
+  <h3>📂 Upload from Excel</h3>
+  <button id="sample">Download sample Excel</button>
+  <input type="file" id="file" accept=".xlsx" aria-label="Upload filled Excel">
+  <p id="upMsg" style="color:var(--red)"></p>
+ </div>
+ <form class="card" id="form" hidden autocomplete="off">
   <h2 id="formTitle">Add a teacher</h2>
   <div class="grid">
    <label>Academic session<select name="session" required></select></label>
@@ -99,15 +123,11 @@ dialog[open]{animation:pop .5s cubic-bezier(.2,1.7,.4,1)}dialog::backdrop{backgr
    <label>School name<input name="school" readonly tabindex="-1"></label>
   </div>
   <p id="err" style="color:var(--red)" role="alert"></p>
-  <button class="go" id="add">Add to list</button>
+  <button class="go" id="add">Add to list</button><button type="button" id="cancel">Cancel</button>
  </form>
- <div class="card">
-  <h3>Upload from Excel</h3>
-  <button id="sample">Download sample Excel</button>
-  <input type="file" id="file" accept=".xlsx" aria-label="Upload filled Excel">
-  <p id="upMsg" style="color:var(--red)"></p>
- </div>
- <div class="card"><h3>Uploaded teachers, not yet submitted</h3><div class="scroll" id="list"></div><button class="go" id="submit">Submit data</button></div>
+ 
+ 
+ <div class="card"><h3>Uploaded teachers, not yet submitted</h3><div class="scroll" id="list"></div><button id="new">+ Add teacher</button><button class="go" id="submit">Submit data</button></div>
 </section>
 <section id="admin" hidden>
  <div class="card"><label>Admin key<input type="password" id="key" inputmode="numeric" maxlength="12"></label><button class="go" id="login">Open dashboard</button><p id="aErr" style="color:var(--red)"></p></div>
@@ -163,9 +183,25 @@ function render() {
   $('#list').innerHTML = list.length ? '<table><tr><th>S/N</th>' + TITLES.map(h => `<th>${h}</th>`).join('') + '<th>Action</th></tr>' +
     list.map((t, i) => `<tr><td>${i+1}</td>${KEYS.map(k => `<td>${esc(t[k])}</td>`).join('')}<td><button data-edit="${i}">Edit data</button><button data-del="${i}">Remove</button></td></tr>`).join('') + '</table>'
     : '<p>No teachers yet. Add one above or upload an Excel file.</p>';
-  $('#submit').disabled = !open || !list.length; store('draft', list);
+  $('#submit').disabled = !open || !list.length; store('draft', list); summary();
 }
-function reset() { editing = -1; $('#form').reset(); options(F.level, []); $('#formTitle').textContent = 'Add a teacher'; $('#add').textContent = 'Add to list'; $('#err').textContent = ''; }
+let picked = '';
+const mine = () => store('sent').concat(list);
+function group(rows, k) { return rows.reduce((m, t) => ((m[t[k]] ||= []).push(t), m), {}); }
+function count(el) { let start; const step = now => { start ??= now; const q = Math.min(1, (now - start) / 900); el.textContent = Math.round(q * el.dataset.n); if (q < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+function detail() {
+  const rows = mine().filter(t => t.subject === picked);
+  $('#detail').innerHTML = rows.length ? `<h3>${esc(picked)}</h3><table><tr><th>S/N</th><th>Name</th><th>Level</th></tr>` + rows.map((t, i) => `<tr><td>${i+1}</td><td>${esc(t.name)}</td><td>${esc(t.level)}</td></tr>`).join('') + '</table>' : '';
+}
+function summary() {
+  const rows = mine(), sch = group(rows, 'code'), sub = group(rows, 'subject');
+  $('#totals').innerHTML = [['Teachers', rows.length], ['Schools', Object.keys(sch).length], ['Subjects', Object.keys(sub).length]].map(s => `<div class="tile">${s[0]}<div class="stat" style="color:#fff" data-n="${s[1]}">0</div></div>`).join('');
+  $('#bySchool').innerHTML = Object.entries(sch).map(([c, a]) => `<span class="chip" style="padding:8px 14px;border-radius:30px;margin:3px">${esc(c)} ${esc(a[0].school)} <b data-n="${a.length}">0</b></span>`).join('') || 'No teachers yet.';
+  $('#bySubject').innerHTML = Object.entries(sub).map(([s, a]) => `<button type="button" class="chip${s === picked ? ' on' : ''}" data-sub="${esc(s)}">${esc(s)} <b data-n="${a.length}">0</b></button>`).join('') || 'No teachers yet.';
+  document.querySelectorAll('#entry [data-n]').forEach(count); detail();
+}
+$('#bySubject').onclick = e => { const b = e.target.closest('[data-sub]'); if (b) { picked = b.dataset.sub; summary(); } };
+function reset() { $('#form').hidden = true; editing = -1; $('#form').reset(); options(F.level, []); $('#formTitle').textContent = 'Add a teacher'; $('#add').textContent = 'Add to list'; $('#err').textContent = ''; }
 
 F.subject.onchange = () => options(F.level, C.subjects[F.subject.value] || []);
 F.mobile.oninput = () => F.mobile.value = F.mobile.value.replace(/\D/g, '');
@@ -176,13 +212,15 @@ $('#form').onsubmit = e => {
   const bad = check(t); if (bad) return popup('⚠️', 'Check this entry', bad);
   editing < 0 ? list.push(t) : list[editing] = t; popup('✅', editing < 0 ? 'Added to list' : 'Changes saved', t.name); reset(); render();
 };
+$('#new').onclick = () => { reset(); $('#form').hidden = false; $('#form').scrollIntoView({behavior:'smooth'}); };
+$('#cancel').onclick = reset;
 $('#list').onclick = e => {
   const {edit, del} = e.target.dataset;
   if (del !== undefined) { list.splice(+del, 1); reset(); render(); }
   if (edit !== undefined) {
     const t = list[edit]; reset(); editing = +edit; F.subject.value = t.subject; F.subject.onchange();
     KEYS.forEach(k => F[k].value = t[k]);
-    $('#formTitle').textContent = 'Edit teacher'; $('#add').textContent = 'Save changes'; $('#form').scrollIntoView({behavior:'smooth'});
+    $('#form').hidden = false; $('#formTitle').textContent = 'Edit teacher'; $('#add').textContent = 'Save changes'; $('#form').scrollIntoView({behavior:'smooth'});
   }
 };
 $('#submit').onclick = async () => {
@@ -206,6 +244,8 @@ $('#submit').onclick = async () => {
       if (!await popup('🚨', 'Data exists. It will be overwritten', r.exists.join('\n') + '\n\nAll earlier records for these will be replaced by your list.', true)) return;
       r = await send(true);
     }
+    const key = t => [t.session, t.phase, t.code].join(' | '), done = new Set(list.map(key));
+    store('sent', store('sent').filter(t => !done.has(key(t))).concat(list));
     list = []; reset(); render();
     await popup('🎉', 'Data submitted'); confetti();
   } catch (e) { popup('❌', 'Not submitted', e.message); }
@@ -312,14 +352,17 @@ $('#view').onclick = () => $('#view').textContent = document.body.classList.togg
 
 function confetti(){for(let i=0;i<120;i++){const e=document.createElement('i');e.className='bit';e.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360},90%,60%);animation-delay:${Math.random()*.8}s`;document.body.append(e);setTimeout(()=>e.remove(),3600);}}
 const STEPS = [
- ['Fill in teacher details', 'Enter the name, choose from each list and type a 10-digit mobile number.', ['Teacher name','Designation ▾','Mobile number']],
- ['Pick subject, then level', 'The level list changes to match the subject.', ['Subject: English ▾','Level: TGT ▾']],
- ['Enter the school code', 'Type it like BR-001. The school name fills itself.', ['BR-001','Sample School Patna']],
- ['Or upload Excel', 'Download the sample, fill it and upload it here.', ['⬇ Sample Excel','⬆ Filled file']],
- ['Check, edit and submit', 'Use Edit data to correct a row. Submit when everything is right.', ['1. Teacher row ✎','✔ Submit data']]];
+ ['Upload Excel', 'Download the sample file, fill it and upload it.', ['⬇ Sample Excel','⬆ Filled file']],
+ ['Check your list', 'Every uploaded teacher appears in the list.', ['1. Teacher name','2. Teacher name']],
+ ['Edit data', 'Press Edit data to open the entry form and correct a row. Use + Add teacher for a new one.', ['✎ Edit data','Save changes']],
+ ['See the totals', 'Tap a subject at the top to see names and levels.', ['📚 English 3','Name · Level']],
+ ['Submit', 'Submit when everything is right.', ['Check the list','✔ Submit data']]];
 let step = 0;
 function tour() {
   const [title, text, rows] = STEPS[step];
+  $('#tDots').innerHTML = STEPS.map((s, i) => `<li class="${i === step ? 'on' : ''}">${i < step ? '✔' : i+1} ${s[0]}</li>`).join('');
+  $('#tBar').style.width = (step+1) / STEPS.length * 100 + '%';
+  const sl = $('#slide'); sl.classList.remove('move'); void sl.offsetWidth; sl.classList.add('move');
   $('#tTitle').textContent = `Step ${step+1} of ${STEPS.length}: ${title}`; $('#tText').textContent = text;
   $('#tArt').innerHTML = `<svg viewBox="0 0 300 140" role="img" aria-label="${title}"><rect width="300" height="140" rx="10" fill="#eef2f9"/>` +
     rows.map((r, i) => `<rect x="30" y="${14+i*41}" width="240" height="32" rx="6" fill="${i === rows.length-1 ? '#f2a900' : '#fff'}" stroke="#14285a"/><text x="42" y="${35+i*41}" fill="#14285a">${r}</text>`).join('') + '</svg>';
@@ -341,7 +384,7 @@ tour();
   open = today >= C.start && today <= C.close;
   const fmt = d => new Date(d).toLocaleDateString('en-IN', {day:'numeric', month:'long', year:'numeric'});
   $('#status').textContent = `${API ? '' : 'Demo mode. '}Portal ${open ? 'is open' : 'is closed'}. Start date: ${fmt(C.start)}. Closing date: ${fmt(C.close)}.`;
-  $('#add').disabled = $('#file').disabled = !open;
+  $('#add').disabled = $('#file').disabled = $('#new').disabled = !open;
   render();
 })();
 </script>
