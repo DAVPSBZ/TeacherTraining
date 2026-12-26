@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Trainer Registration &amp; Directory</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+
+
+<style>
+:root{--a:#4f46e5;--b:#db2777;--bg:#f3f4fb;--card:#fff;--ink:#172033;--mute:#5b6478;--line:#8884}
+body.dark{--bg:#101426;--card:#1b2138;--ink:#eef0fa;--mute:#aab1c9;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito Sans',sans-serif;color:var(--ink);background:var(--bg);background-image:radial-gradient(at 10% 40%,color-mix(in srgb,var(--a) 18%,transparent),transparent 55%),radial-gradient(at 90% 80%,color-mix(in srgb,var(--b) 18%,transparent),transparent 55%);background-attachment:fixed;min-height:100vh}
+h1,h2,h3,button{font-family:'Baloo 2',sans-serif}
+.hero{background:linear-gradient(120deg,var(--a),var(--b));color:#fff;text-align:center;padding:18px 14px 90px;border-radius:0 0 50% 50%/0 0 46px 46px}
+.hero h1{font-size:clamp(30px,6vw,52px);line-height:1.15;margin:22px 0 4px}
+.hero p{margin:0;font-size:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.bar button{border:1px solid #fff8;background:#fff2;color:#fff;border-radius:30px;padding:6px 14px;cursor:pointer;font-size:14px}
+.bar .dot{width:28px;height:28px;padding:0;border:2px solid #fff}
+.bar input{width:36px;height:30px;padding:0;border:0;background:none;cursor:pointer}
+.container{max-width:1150px;margin:-55px auto 20px;padding:0 12px}
+.nav{display:flex;gap:8px;max-width:460px;margin:0 auto 20px;padding:7px;background:var(--card);border-radius:40px;box-shadow:0 12px 30px #0003}
+.nav button{flex:1;border:0;border-radius:30px;padding:11px;font-size:16px;font-weight:700;background:none;color:var(--mute);cursor:pointer}
+.nav button.active,.submit-btn{background:linear-gradient(120deg,var(--a),var(--b));color:#fff}
+.panel{display:none;background:var(--card);border-radius:24px;padding:clamp(16px,3vw,32px);box-shadow:0 15px 40px #0001}
+.panel.active{display:block}
+.section-title{font-size:28px;margin:0}
+.section-subtitle{color:var(--mute);margin:0 0 20px}
+.form-grid,.trainer-grid{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.trainer-grid{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+.field{min-width:0}
+label{display:block;font-weight:700;margin-bottom:6px}
+input,select{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.level-box{display:flex;flex-wrap:wrap;gap:8px}
+.level-option{display:flex;gap:7px;align-items:center;margin:0;padding:9px 14px;border:1.5px solid var(--line);border-radius:30px;cursor:pointer}
+.level-option:has(:checked){border-color:var(--a);background:color-mix(in srgb,var(--a) 15%,transparent)}
+.level-option input{width:17px;min-height:17px;accent-color:var(--a)}
+.photo-preview{display:none;width:90px;height:90px;object-fit:cover;border-radius:50%;margin-top:10px}
+.submit-btn{width:100%;border:0;border-radius:14px;padding:13px;margin-top:22px;font-size:18px;font-weight:700;cursor:pointer}
+.submit-btn:disabled{opacity:.6}
+.directory-top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.search-box{max-width:380px;border-radius:30px}
+.stat{font-weight:800;color:var(--mute);margin-bottom:14px}
+.trainer-card{border:1px solid var(--line);border-radius:22px;overflow:hidden;text-align:center;min-width:0;transition:transform .2s,box-shadow .2s}
+.trainer-card:hover{transform:translateY(-5px);box-shadow:0 16px 32px color-mix(in srgb,var(--a) 30%,transparent)}
+.card-top{height:80px;background:linear-gradient(120deg,var(--a),var(--b))}
+.trainer-photo{width:100px;height:100px;border-radius:50%;object-fit:cover;border:5px solid var(--card);margin:-52px auto 0;display:block;position:relative}
+.card-body{padding:4px 14px 18px;overflow-wrap:anywhere}
+.trainer-name{margin:6px 0;font-size:19px}
+.trainer-school{color:var(--mute);font-size:14px}
+.subject-tag{font-weight:800;margin:10px 0}
+.level-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.level-tag{font-size:12px;padding:4px 10px;border-radius:20px;background:color-mix(in srgb,var(--b) 15%,transparent)}
+.contact-link{display:block;margin-top:8px;color:var(--ink);text-decoration:none;font-size:13px}
+.empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--mute)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);visibility:hidden;width:max-content;max-width:90%;padding:13px 20px;border-radius:14px;background:#172033;color:#fff;z-index:9}
+.toast.show{visibility:visible}.toast.success{background:#15803d}.toast.error{background:#b91c1c}
+.footer{text-align:center;color:var(--mute);padding:20px;font-size:13px}
+body.mobile{max-width:400px;margin:14px auto;border:10px solid #111827;border-radius:36px;overflow:hidden;min-height:0;background-color:var(--bg)}
+body.mobile .form-grid,body.mobile .trainer-grid{grid-template-columns:1fr}
+body.mobile .hero h1{font-size:30px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}#viewMode{display:none}}
+</style>
+
+
+
+</head>
+<body>
+<header class="hero">
+<div class="bar" id="bar">
+<span id="dots" class="bar"></span>
+<input type="color" id="pick" aria-label="Custom theme colour" value="#4f46e5">
+<button type="button" id="darkMode">🌙 Dark mode</button>
+<button type="button" id="viewMode">📱 Mobile view</button>
+</div>
+<h1>Trainer Registration Portal</h1>
+<p>Connect, learn, inspire and grow.</p>
+</header>
+<main class="container">
+<nav class="nav">
+<button id="entryTab" onclick="showTab('entry')">✍️ Enter Data</button>
+<button id="viewTab" class="active" onclick="showTab('view')">👥 View Trainers</button>
+</nav>
+<section id="entryPanel" class="panel">
+<h2 class="section-title">Trainer Registration</h2>
+<p class="section-subtitle">Please fill in all the required details.</p>
+<form id="trainerForm">
+<div class="form-grid">
+<div class="field">
+<label for="name">Teacher Name *</label>
+<input id="name" type="text" placeholder="ENTER FULL NAME" maxlength="100" pattern="[A-Za-z ]+" required>
+</div>
+<div class="field">
+<label for="school">School Name *</label>
+<select id="school" required><option value="">Loading schools...</option></select>
+</div>
+<div class="field">
+<label for="subject">Subject *</label>
+<select id="subject" required><option value="">Loading subjects...</option></select>
+</div>
+<div class="field">
+<label>Level * (Select multiple)</label>
+<div id="levelBox" class="level-box"><span>Loading levels...</span></div>
+</div>
+<div class="field">
+<label for="email">Gmail Address *</label>
+<input id="email" type="email" placeholder="example@gmail.com" required>
+</div>
+<div class="field">
+<label for="mobile">Mobile Number *</label>
+<input id="mobile" type="tel" inputmode="numeric" pattern="[1-9][0-9]{9}" maxlength="10" placeholder="10 Digit Mobile" required>
+</div>
+<div class="field">
+<label for="whatsapp">WhatsApp Number *</label>
+<input id="whatsapp" type="tel" inputmode="numeric" pattern="[1-9][0-9]{9}" maxlength="10" placeholder="10 Digit WhatsApp" required>
+</div>
+<div class="field">
+<label for="photo">Upload Photo * (Max 2 MB)</label>
+<div class="photo-area">
+<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+<img id="photoPreview" class="photo-preview" alt="Photo Preview">
+</div>
+</div>
+</div>
+<button id="submitBtn" type="submit" class="submit-btn">🚀 Submit Registration</button>
+</form>
+</section>
+<section id="viewPanel" class="panel active">
+<div class="directory-top">
+<div>
+<h2 class="section-title">Trainer Directory</h2>
+<p class="section-subtitle" style="margin-bottom:0">Explore our registered trainers.</p>
+</div>
+<input id="search" class="search-box" type="search" placeholder="🔍 Search name, school or subject...">
+</div>
+<div class="stats"><div class="stat" id="trainerCount">0 LIVE Trainers</div></div>
+<div id="trainerGrid" class="trainer-grid"><div class="empty">⏳ Loading trainers...</div></div>
+</section>
+</main>
+<div id="toast" class="toast"></div>
+<footer class="footer">Trainer Registration & Directory Portal</footer>
+<script>
+// Paste your Apps Script web app URL (ends with /exec) here
+const API_URL="https://script.google.com/macros/s/AKfycbxfmlUqmlvV_oVvd3fUS0leGBieByu1i9LcvHJleLnQBN7cGo-Y1J3c6BSQrSy-hufTFw/exec";
+async function api(action,data){
+const res=data
+?await fetch(API_URL,{method:"POST",body:JSON.stringify(data)})
+:await fetch(API_URL+"?action="+action);
+const out=await res.json();
+if(!out.ok) throw new Error(out.error);
+return out.result;
+}
+const THEMES={Indigo:["#4f46e5","#db2777"],Ocean:["#0369a1","#0f766e"],Forest:["#166534","#4d7c0f"],Sunset:["#c2410c","#be123c"],Grape:["#6b21a8","#a21caf"],Slate:["#1e293b","#475569"]};
+const prefs={};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem("prefs")))}catch(e){}
+function applyPrefs(){
+const [a,b]=prefs.colors||THEMES.Indigo;
+document.body.style.setProperty("--a",a);
+document.body.style.setProperty("--b",b);
+document.body.classList.toggle("dark",!!prefs.dark);
+document.body.classList.toggle("mobile",!!prefs.mobile);
+document.getElementById("darkMode").textContent=prefs.dark?"☀️ Light mode":"🌙 Dark mode";
+document.getElementById("viewMode").textContent=prefs.mobile?"🖥️ Desktop view":"📱 Mobile view";
+try{localStorage.setItem("prefs",JSON.stringify(prefs))}catch(e){}
+}
+Object.entries(THEMES).forEach(([name,c])=>{
+const d=document.createElement("button");
+d.type="button";d.className="dot";d.title=name;d.setAttribute("aria-label",name+" theme");
+d.style.background=`linear-gradient(135deg,${c[0]},${c[1]})`;
+d.onclick=()=>{prefs.colors=c;applyPrefs()};
+document.getElementById("dots").appendChild(d);
+});
+document.getElementById("pick").oninput=e=>{prefs.colors=[e.target.value,`color-mix(in srgb,${e.target.value} 65%,#000)`];applyPrefs()};
+document.getElementById("darkMode").onclick=()=>{prefs.dark=!prefs.dark;applyPrefs()};
+document.getElementById("viewMode").onclick=()=>{prefs.mobile=!prefs.mobile;applyPrefs()};
+applyPrefs();
+let dropdownData={schools:[],subjects:[],levels:[]};
+let trainers=[];
+let photoData=null;
+let toastTimer=null;
+
+function showTab(tab){
+document.getElementById("entryPanel").classList.toggle("active",tab==="entry");
+document.getElementById("viewPanel").classList.toggle("active",tab==="view");
+document.getElementById("entryTab").classList.toggle("active",tab==="entry");
+document.getElementById("viewTab").classList.toggle("active",tab==="view");
+if(tab==="view") loadTrainers();
+}
+
+function showToast(message,type){
+const toast=document.getElementById("toast");
+toast.textContent=message;
+toast.className="toast "+(type||"");
+toast.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>toast.classList.remove("show"),3500);
+}
+
+function fillSelect(id,values,label){
+const select=document.getElementById(id);
+select.innerHTML="";
+const first=document.createElement("option");
+first.value="";
+first.textContent="Choose "+label;
+select.appendChild(first);
+values.forEach(value=>{
+const option=document.createElement("option");
+option.value=value;
+option.textContent=value;
+select.appendChild(option);
+});
+}
+
+function loadDropdowns(){
+api("dropdowns").then(data=>{
+dropdownData=data;
+fillSelect("school",data.schools,"School");
+fillSelect("subject",data.subjects,"Subject");
+renderLevels(data.levels);
+}).catch(error=>{
+showToast(error.message||"Unable to load dropdowns.","error");
+});
+}
+
+function renderLevels(levels){
+const box=document.getElementById("levelBox");
+box.innerHTML="";
+if(!levels.length){
+box.textContent="No levels available.";
+return;
+}
+levels.forEach((level,index)=>{
+const label=document.createElement("label");
+label.className="level-option";
+const checkbox=document.createElement("input");
+checkbox.type="checkbox";
+checkbox.name="levels";
+checkbox.value=level;
+checkbox.id="level_"+index;
+const text=document.createElement("span");
+text.textContent=level;
+label.append(checkbox,text);
+box.appendChild(label);
+});
+}
+
+document.getElementById("name").addEventListener("input",function(){
+this.value=this.value.replace(/[^a-zA-Z ]/g,"").toUpperCase();
+});
+
+["mobile","whatsapp"].forEach(id=>{
+document.getElementById(id).addEventListener("input",function(){
+this.value=this.value.replace(/\D/g,"").slice(0,10);
+});
+});
+
+document.getElementById("photo").addEventListener("change",function(){
+const file=this.files[0];
+const preview=document.getElementById("photoPreview");
+photoData=null;
+preview.style.display="none";
+if(!file) return;
+if(file.size>2*1024*1024){
+showToast("Photo size must not exceed 2 MB.","error");
+this.value="";
+return;
+}
+if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+showToast("Only JPG, PNG or WEBP images are allowed.","error");
+this.value="";
+return;
+}
+const reader=new FileReader();
+reader.onload=event=>{
+const base64=event.target.result.split(",")[1];
+photoData={data:base64,mimeType:file.type};
+preview.src=event.target.result;
+preview.style.display="block";
+};
+reader.onerror=()=>{
+showToast("Unable to read photograph.","error");
+this.value="";
+};
+reader.readAsDataURL(file);
+});
+
+document.getElementById("trainerForm").addEventListener("submit",function(event){
+event.preventDefault();
+const form=this;
+if(!form.reportValidity()) return;
+if(!photoData){
+showToast("Please upload a valid photograph.","error");
+return;
+}
+const levels=Array.from(document.querySelectorAll('input[name="levels"]:checked')).map(el=>el.value);
+if(!levels.length){
+showToast("Please select at least one Level.","error");
+return;
+}
+const mobile=document.getElementById("mobile").value;
+const whatsapp=document.getElementById("whatsapp").value;
+const email=document.getElementById("email").value.trim().toLowerCase();
+if(!/^[1-9]\d{9}$/.test(mobile)){
+showToast("Invalid Mobile Number.","error");
+return;
+}
+if(!/^[1-9]\d{9}$/.test(whatsapp)){
+showToast("Invalid WhatsApp Number.","error");
+return;
+}
+if(!/@gmail\.com$/i.test(email)){
+showToast("Please enter a valid Gmail address.","error");
+return;
+}
+const data={
+name:document.getElementById("name").value,
+school:document.getElementById("school").value,
+subject:document.getElementById("subject").value,
+levels:levels,
+email:email,
+mobile:mobile,
+whatsapp:whatsapp,
+photo:photoData
+};
+const btn=document.getElementById("submitBtn");
+btn.disabled=true;
+btn.innerHTML='<span class="spinner"></span>Submitting...';
+api("save",data).then(response=>{
+btn.disabled=false;
+btn.innerHTML="🚀 Submit Registration";
+showToast(response.message,"success");
+form.reset();
+photoData=null;
+document.getElementById("photoPreview").style.display="none";
+}).catch(error=>{
+btn.disabled=false;
+btn.innerHTML="🚀 Submit Registration";
+showToast(error.message||"Registration failed.","error");
+});
+});
+
+function loadTrainers(){
+const grid=document.getElementById("trainerGrid");
+grid.innerHTML='<div class="empty">⏳ Loading trainers...</div>';
+api("trainers").then(data=>{
+trainers=data||[];
+document.getElementById("trainerCount").textContent=trainers.length+" LIVE Trainers";
+renderTrainers(trainers);
+}).catch(error=>{
+grid.innerHTML='<div class="empty">Unable to load trainers.</div>';
+showToast(error.message||"Unable to load trainers.","error");
+});
+}
+
+function createContactLink(text,href){
+const link=document.createElement("a");
+link.className="contact-link";
+link.href=href;
+link.textContent=text;
+return link;
+}
+
+function renderTrainers(data){
+const grid=document.getElementById("trainerGrid");
+grid.innerHTML="";
+if(!data.length){
+grid.innerHTML='<div class="empty"><div class="empty-icon">👥</div><h3>No LIVE Trainers Found</h3><p>There are no matching published trainers.</p></div>';
+return;
+}
+data.forEach((trainer,index)=>{
+const card=document.createElement("article");
+card.className="trainer-card";
+card.style.animationDelay=(index*.04)+"s";
+const top=document.createElement("div");
+top.className="card-top";
+const image=document.createElement("img");
+image.className="trainer-photo";
+image.alt="Trainer photograph";
+image.src=trainer.photo||"";
+image.onerror=function(){
+this.onerror=null;
+this.src="https://placehold.co/200x200/e0e7ff/4f46e5?text=Trainer";
+};
+const body=document.createElement("div");
+body.className="card-body";
+const name=document.createElement("h3");
+name.className="trainer-name";
+name.textContent=trainer.name;
+const school=document.createElement("div");
+school.className="trainer-school";
+school.textContent=trainer.school;
+const subject=document.createElement("div");
+subject.className="subject-tag";
+subject.textContent=trainer.subject;
+const levels=document.createElement("div");
+levels.className="level-tags";
+String(trainer.levels||"").split(",").map(v=>v.trim()).filter(Boolean).forEach(level=>{
+const tag=document.createElement("span");
+tag.className="level-tag";
+tag.textContent=level;
+levels.appendChild(tag);
+});
+body.append(name,school,subject,levels);
+if(trainer.email) body.appendChild(createContactLink("✉ "+trainer.email,"mailto:"+trainer.email));
+if(trainer.mobile) body.appendChild(createContactLink("☎ "+trainer.mobile,"tel:"+trainer.mobile));
+if(trainer.whatsapp){
+const wa=createContactLink("💬 WhatsApp "+trainer.whatsapp,"https://wa.me/91"+trainer.whatsapp);
+wa.target="_blank";
+wa.rel="noopener noreferrer";
+body.appendChild(wa);
+}
+card.append(top,image,body);
+grid.appendChild(card);
+});
+}
+
+document.getElementById("search").addEventListener("input",function(){
+const query=this.value.trim().toLowerCase();
+const filtered=trainers.filter(trainer=>
+[trainer.name,trainer.school,trainer.subject,trainer.levels].some(value=>
+String(value||"").toLowerCase().includes(query)
+)
+);
+document.getElementById("trainerCount").textContent=filtered.length+" Matching Trainers";
+renderTrainers(filtered);
+});
+
+function initializeApp(){
+loadDropdowns();
+showTab("view");
+}
+initializeApp();
+</script>
+</body>
+</html>
