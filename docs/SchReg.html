@@ -94,10 +94,11 @@ dialog[open]{animation:pop .5s cubic-bezier(.2,1.7,.4,1)}dialog::backdrop{backgr
  <button data-tab="entry">Data entry</button><button data-tab="admin">Admin</button>
  <button id="view">Mobile view</button><button id="help">Tutorial</button>
 </header>
-<dialog id="pop"><div id="pIcon"></div><h2 id="pTitle"></h2><p id="pText"></p><button id="pNo">Cancel</button><button id="pYes" class="go">OK</button></dialog>
+<dialog id="pop"><div id="pIcon"></div><h2 id="pTitle"></h2><p id="pText"></p><button id="pNo">Cancel</button><button id="pAlt">Append</button><button id="pYes" class="go">OK</button></dialog>
 <main>
 <div class="card" id="status" role="status">Loading portal…</div>
 <section id="entry">
+ <div class="card grid"><label>Session<select id="ts"></select></label><label>Phase<select id="tp"></select></label></div>
  <div class="grid" id="totals"></div>
  <div class="card"><h3>🏫 School-wise total</h3><div id="bySchool"></div>
   <h3>📚 Subject-wise total (tap a subject)</h3><div id="bySubject"></div><div class="scroll" id="detail"></div></div>
@@ -142,7 +143,7 @@ dialog[open]{animation:pop .5s cubic-bezier(.2,1.7,.4,1)}dialog::backdrop{backgr
 </main>
 <script>
 // Paste your Apps Script web app URL here. Empty = demo mode (admin key: 123456).
-const API = 'https://script.google.com/macros/s/AKfycbwJXJyAqa2q1aV0ujc0Rj1S9wzRcbFZoMGMzOMQn823N_03PvZx2sgs6QFqnUojxM4hAg/exec';
+const API = 'https://script.google.com/macros/s/AKfycbzjKajJv8Vsl_cFH_2OIDCnC6CqPM8HHudeymPRMjepNvvY9C2l3cpwm_8JVjSyIp3YVw/exec';
 const $ = s => document.querySelector(s), F = $('#form').elements;
 const KEYS = ['name','designation','nature','gender','mobile','subject','level','code','school','session','phase'];
 const TITLES = ['Name','Designation','Appointment','Gender','Mobile','Subject','Level','School code','School name','Academic session','Phase'];
@@ -159,14 +160,15 @@ async function api(body) {
 }
 const options = (el, a) => el.innerHTML = '<option value="">Select</option>' + a.map(x => `<option>${esc(x)}</option>`).join('');
 
-function popup(icon, title, text = '', ask = false) {
+function popup(icon, title, text = '', ask = false, alt = false) {
   const d = $('#pop'), wait = icon === '⏳';
   $('#pIcon').textContent = icon; $('#pIcon').className = wait ? 'wait' : '';
   $('#pTitle').textContent = title; $('#pText').textContent = text;
   $('#pYes').hidden = wait; $('#pNo').hidden = !ask;
+  $('#pAlt').hidden = !alt; $('#pYes').textContent = alt ? 'Overwrite all' : 'OK';
   d.oncancel = e => e.preventDefault();
   if (d.open) d.close(); d.showModal();
-  return new Promise(done => { $('#pYes').onclick = () => { d.close(); done(true); }; $('#pNo').onclick = () => { d.close(); done(false); }; });
+  return new Promise(done => { $('#pYes').onclick = () => { d.close(); done(true); }; $('#pNo').onclick = () => { d.close(); done(false); }; $('#pAlt').onclick = () => { d.close(); done('append'); }; });
 }
 function check(t) {
   if (!C.sessions.includes(t.session) || !C.phases.includes(t.phase)) return 'Choose the academic session and phase.';
@@ -186,7 +188,9 @@ function render() {
   $('#submit').disabled = !open || !list.length; store('draft', list); summary();
 }
 let picked = '';
-const mine = () => store('sent').concat(list);
+let records = [];
+const mine = () => records.filter(t => (!$('#ts').value || t.session === $('#ts').value) && (!$('#tp').value || t.phase === $('#tp').value));
+async function loadRecords() { records = API ? (await api()).records || [] : store('saved'); summary(); }
 function group(rows, k) { return rows.reduce((m, t) => ((m[t[k]] ||= []).push(t), m), {}); }
 function count(el) { let start; const step = now => { start ??= now; const q = Math.min(1, (now - start) / 900); el.textContent = Math.round(q * el.dataset.n); if (q < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
 function detail() {
@@ -196,7 +200,7 @@ function detail() {
 function summary() {
   const rows = mine(), sch = group(rows, 'code'), sub = group(rows, 'subject');
   $('#totals').innerHTML = [['Teachers', rows.length], ['Schools', Object.keys(sch).length], ['Subjects', Object.keys(sub).length]].map(s => `<div class="tile">${s[0]}<div class="stat" style="color:#fff" data-n="${s[1]}">0</div></div>`).join('');
-  $('#bySchool').innerHTML = Object.entries(sch).map(([c, a]) => `<span class="chip" style="padding:8px 14px;border-radius:30px;margin:3px">${esc(c)} ${esc(a[0].school)} <b data-n="${a.length}">0</b></span>`).join('') || 'No teachers yet.';
+  $('#bySchool').innerHTML = Object.entries(sch).map(([c, a]) => `<span class="chip" style="padding:8px 14px;border-radius:30px;margin:3px">${esc(c)} ${esc(a[0].school)} <b data-n="${a.length}">0</b></span>`).join('') || 'No records in the database yet.';
   $('#bySubject').innerHTML = Object.entries(sub).map(([s, a]) => `<button type="button" class="chip${s === picked ? ' on' : ''}" data-sub="${esc(s)}">${esc(s)} <b data-n="${a.length}">0</b></button>`).join('') || 'No teachers yet.';
   document.querySelectorAll('#entry [data-n]').forEach(count); detail();
 }
@@ -228,25 +232,24 @@ $('#submit').onclick = async () => {
   const bad = list.find(t => !t.session || !t.phase);
   if (bad) return popup('⚠️', 'Session or phase missing', 'Use Edit data for ' + bad.name);
   if (!await popup('📤', 'Submit data?', list.length + ' teacher(s) will be sent.', true)) return;
-  const send = async overwrite => {
+  const send = async mode => {
     popup('⏳', 'Submitting…');
-    if (API) return api({action:'submit', rows:list, overwrite});
+    if (API) return api({action:'submit', rows:list, mode});
     const key = t => [t.session, t.phase, t.code].join(' | '), mine = new Set(list.map(key)), all = store('saved');
     const hit = all.filter(t => mine.has(key(t)));
-    if (hit.length && !overwrite) return {exists:[...new Set(hit.map(key))]};
-    const keep = all.filter(t => !mine.has(key(t)));
+    if (hit.length && !mode) return {exists:[...new Set(hit.map(key))]};
+    const keep = mode === 'append' ? all : all.filter(t => !mine.has(key(t)));
     if (list.some(t => keep.some(o => o.mobile === t.mobile && o.session === t.session && o.phase === t.phase))) throw Error('A mobile number is already registered for this session and phase.');
     store('saved', keep.concat(list)); return {};
   };
   try {
-    let r = await send(false);
+    let r = await send();
     if (r.exists) {
-      if (!await popup('🚨', 'Data exists. It will be overwritten', r.exists.join('\n') + '\n\nAll earlier records for these will be replaced by your list.', true)) return;
-      r = await send(true);
+      const choice = await popup('🚨', 'Records already exist for this school', r.exists.join('\n') + '\n\nOverwrite all: replace every earlier record of this school for this session and phase.\nAppend: keep them and add your list.', true, true);
+      if (!choice) return;
+      r = await send(choice === 'append' ? 'append' : 'overwrite');
     }
-    const key = t => [t.session, t.phase, t.code].join(' | '), done = new Set(list.map(key));
-    store('sent', store('sent').filter(t => !done.has(key(t))).concat(list));
-    list = []; reset(); render();
+    list = []; reset(); render(); loadRecords().catch(() => {});
     await popup('🎉', 'Data submitted'); confetti();
   } catch (e) { popup('❌', 'Not submitted', e.message); }
 };
@@ -378,13 +381,15 @@ tour();
 (async () => {
   try { C = API ? await api() : DEMO; } catch (e) { $('#splash').hidden = true; $('#status').textContent = 'Could not load the portal.'; return popup('❌', 'Could not load the portal', e.message); }
   options(F.session, C.sessions); options(F.phase, C.phases);
-  for (const [id, a] of [['#fs', C.sessions], ['#fp', C.phases]]) { options($(id), a); $(id).options[0].text = 'All'; }
+  for (const [id, a] of [['#fs', C.sessions], ['#fp', C.phases], ['#ts', C.sessions], ['#tp', C.phases]]) { options($(id), a); $(id).options[0].text = 'All'; }
   options(F.designation, C.designations); options(F.nature, C.natures); options(F.gender, ['Male','Female','Other']); options(F.subject, Object.keys(C.subjects)); options(F.level, []);
   const today = new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Kolkata'});
   open = today >= C.start && today <= C.close;
   const fmt = d => new Date(d).toLocaleDateString('en-IN', {day:'numeric', month:'long', year:'numeric'});
   $('#status').textContent = `${API ? '' : 'Demo mode. '}Portal ${open ? 'is open' : 'is closed'}. Start date: ${fmt(C.start)}. Closing date: ${fmt(C.close)}.`;
   $('#add').disabled = $('#file').disabled = $('#new').disabled = !open;
+  records = API ? C.records || [] : store('saved');
+  $('#ts').onchange = $('#tp').onchange = summary;
   render();
 })();
 </script>
