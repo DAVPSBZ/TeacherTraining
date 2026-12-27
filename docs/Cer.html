@@ -349,7 +349,7 @@
 
   <script>
     // Used only outside Apps Script (e.g. GitHub Pages)
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzTjKmzjU9oqG0TSW2Lv3Te1mEnyw5y1T7rUwuKUT9ndEYbRCnPHWd6NaAARmQf-X-X/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyh7gCu5YSLGSQH000VG9Mm-AYdSqP6Y0Y_JaTVgR0Wj76HIbweEEkhtiPWkA623jM/exec';
     if (!window.google || !google.script) {
       const runner = (ok, bad) => new Proxy({}, { get: (_, name) => {
         if (name === 'withSuccessHandler') return f => runner(f, bad);
