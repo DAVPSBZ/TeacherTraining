@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- Tailwind CSS and Animate.css for fluid styling and transitions -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <!-- Premium Typography & Material Icons via Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  
+  <style>
+    :root { 
+      --accent: #fbbf24; 
+      --accent-hover: #f59e0b;
+      --bg: #0b0f19; 
+    }
+    
+    body { 
+      background-color: var(--bg); 
+      font-family: 'Plus Jakarta Sans', sans-serif; 
+      color: #f8fafc; 
+      overflow-x: hidden; 
+    }
+
+    /* Modern Mesh Gradient Radial Accents */
+    .bg-glow-1 {
+      position: fixed; top: -10%; left: -10%; width: 50vw; height: 50vw;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.08) 0%, rgba(0,0,0,0) 70%);
+      z-index: -1; pointer-events: none;
+    }
+    .bg-glow-2 {
+      position: fixed; bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.06) 0%, rgba(0,0,0,0) 70%);
+      z-index: -1; pointer-events: none;
+    }
+
+    /* Glassmorphic Panel Design */
+    .glass-card { 
+      background: rgba(30, 41, 59, 0.45); 
+      backdrop-filter: blur(16px); 
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.06); 
+      box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6); 
+    }
+
+    /* Modal Glass Overlays */
+    #waitWindow, #loginModal { 
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+      background: rgba(11, 15, 25, 0.8); 
+      backdrop-filter: blur(12px); 
+      -webkit-backdrop-filter: blur(12px);
+      display: none; align-items: center; justify-content: center; z-index: 9999; 
+    }
+
+    /* Spinner Loader Styling */
+    .spinner { 
+      width: 48px; height: 48px; 
+      border: 4px solid rgba(255, 255, 255, 0.05); 
+      border-top: 4px solid var(--accent); 
+      border-radius: 50%; 
+      animation: spin 1s cubic-bezier(0.55, 0.055, 0.675, 0.19) infinite; 
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Smooth Micro-Interactive Buttons */
+    .btn-gold { 
+      background: var(--accent); 
+      color: #0b0f19; 
+      font-weight: 700; 
+      letter-spacing: 0.03em;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+    }
+    .btn-gold:hover:not([disabled]) { 
+      background: var(--accent-hover); 
+      transform: translateY(-2px); 
+      box-shadow: 0 12px 20px -6px rgba(251, 191, 36, 0.3);
+    }
+    .btn-gold:active:not([disabled]) {
+      transform: translateY(0);
+    }
+
+    /* Styled Input Fields */
+    select, input { 
+      background: rgba(15, 23, 42, 0.6) !important; 
+      color: #f1f5f9 !important; 
+      border: 1px solid rgba(255, 255, 255, 0.08) !important; 
+      border-radius: 14px !important; 
+      transition: all 0.2s ease;
+    }
+    select:focus, input:focus {
+      outline: none !important;
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.15) !important;
+    }
+
+    /* Checkbox Card Containers */
+    .checkbox-card { 
+      border: 1px solid rgba(255, 255, 255, 0.05); 
+      background: rgba(255, 255, 255, 0.02); 
+      transition: all 0.2s ease; 
+    }
+    .checkbox-card:hover { 
+      border-color: rgba(251, 191, 36, 0.4); 
+      background: rgba(251, 191, 36, 0.03);
+    }
+    input[type="checkbox"] { 
+      accent-color: var(--accent); 
+      width: 18px; height: 18px;
+      cursor: pointer;
+    }
+
+    /* Floating Action Admin FAB Button */
+    .admin-fab { 
+      position: fixed; bottom: 35px; right: 35px; 
+      background: rgba(30, 41, 59, 0.7); 
+      backdrop-filter: blur(8px);
+      color: var(--accent); 
+      width: 56px; height: 56px; 
+      border-radius: 50%; 
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4); 
+      transition: all 0.3s ease;
+      z-index: 50; 
+    }
+    .admin-fab:hover {
+      background: var(--accent);
+      color: #0b0f19;
+      transform: rotate(15deg) scale(1.05);
+    }
+
+    /* Custom Modern Slim Scrollbars */
+    #choiceList::-webkit-scrollbar { width: 6px; }
+    #choiceList::-webkit-scrollbar-track { background: transparent; }
+    #choiceList::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    #choiceList::-webkit-scrollbar-thumb:hover { background: rgba(251, 191, 36, 0.3); }
+
+    /* Floating Toast Alerts Container */
+    #uiToast { 
+      position: fixed; top: 24px; right: 24px; 
+      background: rgba(30, 41, 59, 0.85); 
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: none; z-index: 10000; min-width: 320px; 
+    }
+  
+    /* Themes */
+    body{--card:rgba(30,41,59,.55);transition:background-color .5s;padding-top:64px!important}
+    body[data-theme=light]{--bg:#eef2fb;--card:#fff;--accent:#1d4ed8;--accent-hover:#1e40af}
+    body[data-theme=emerald]{--bg:#04231c;--card:rgba(6,78,59,.55);--accent:#34d399;--accent-hover:#10b981}
+    body[data-theme=royal]{--bg:#1e0b36;--card:rgba(76,29,149,.4);--accent:#f0abfc;--accent-hover:#e879f9}
+    .glass-card{background:var(--card)}
+    .text-amber-400{color:var(--accent)!important}.border-amber-400{border-color:var(--accent)!important}
+    body[data-theme=light] :is(h1,h2,p,label,span:not(.text-amber-400),select,input){color:#172554!important}
+    body[data-theme=light] :is(select,input,[class*=bg-slate]){background:#f1f5ff!important;border-color:#c7d2fe!important}
+    body[data-theme=light] .btn-gold,body[data-theme=light] .btn-gold span{color:#fff!important}
+    #bar{position:fixed;top:10px;right:10px;display:flex;gap:8px;z-index:60}
+    #bar>*{padding:8px 12px;font-size:12px;background:var(--card)!important;border:1px solid var(--accent)!important;border-radius:12px;color:var(--accent)!important}
+    /* Phone layout first; Computer view widens it */
+    #shell{max-width:430px;transition:max-width .4s}
+    body:not(.desk) .md\:grid-cols-2{grid-template-columns:1fr}
+    body.desk #shell{max-width:960px}
+    body.desk #adminCards{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+    @media(max-width:480px){#shell{padding:20px}.admin-fab{bottom:16px;right:16px}}
+    #uiToast{top:auto;bottom:90px;left:16px;right:16px;min-width:0}
+    /* Motion */
+    @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}}
+    @keyframes shine{to{background-position:-200% 0}}
+    .checkbox-card,#links a,.stat{animation:rise .45s both}
+    .checkbox-card:nth-child(2),#links a:nth-child(2){animation-delay:.08s}
+    .checkbox-card:nth-child(n+3),#links a:nth-child(n+3){animation-delay:.16s}
+    .checkbox-card:has(:checked){border-color:var(--accent);transform:scale(1.02)}
+    #genBtn:not([disabled]){background-image:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);background-size:200% 100%;animation:shine 2.2s linear infinite}
+    .stat{border:1px solid var(--accent);border-radius:14px;padding:10px;text-align:center}
+    .stat b{display:block;font-size:22px}.stat span{font-size:11px}
+    .help{font-size:12px;line-height:1.5;opacity:.75;margin-bottom:10px}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 md:p-8 antialiased">
+
+  <div id="bar">
+    <select id="theme" aria-label="Theme" onchange="setTheme(this.value)"><option value="midnight">Midnight</option><option value="light">Light</option><option value="emerald">Emerald</option><option value="royal">Royal</option></select>
+    <button id="viewBtn" onclick="setView(!document.body.classList.contains('desk'))">Computer view</button>
+  </div>
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+
+  <!-- Progress Processing Overlay Panel -->
+  <div id="waitWindow">
+    <div class="text-center">
+      <div class="spinner mx-auto mb-5"></div>
+      <p id="waitText" class="text-slate-300 font-semibold tracking-widest uppercase text-xs">Processing Assets...</p>
+    </div>
+  </div>
+
+  <!-- Realtime System Fading Toast Alerts Banner -->
+  <div id="uiToast" class="p-4 rounded-2xl shadow-2xl animate__animated animate__fadeInRight border-l-4 border-amber-400">
+    <div class="flex items-center space-x-3">
+      <span class="material-icons-round text-amber-400 text-xl" id="toastIcon">info</span>
+      <p id="toastMsg" class="text-xs font-semibold tracking-wide uppercase text-slate-200"></p>
+    </div>
+  </div>
+
+  <!-- Authentication Prompt Modal Shield -->
+  <div id="loginModal">
+    <div class="glass-card p-8 md:p-10 rounded-3xl w-full max-w-sm text-center relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-400 to-yellow-500"></div>
+      <span class="material-icons-round text-amber-400 text-4xl mb-3">lock</span>
+      <h2 class="text-lg font-bold uppercase mb-2 tracking-wide text-slate-100">Admin Control Gate</h2>
+      <p class="text-slate-400 text-xs mb-6">Enter credential keys to unlock configuration tabs</p>
+      <input type="password" id="adminPass" class="w-full p-4 text-center text-lg mb-6 tracking-widest font-mono" placeholder="••••••••">
+      <div class="flex items-center space-x-4">
+        <button onclick="closeLogin()" class="w-1/3 text-slate-400 hover:text-slate-200 font-bold uppercase text-xs tracking-wider transition-colors">Cancel</button>
+        <button onclick="verifyAdmin()" class="w-2/3 btn-gold py-4 rounded-xl text-xs uppercase tracking-wider">Unlock Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary System Container Shell Layout -->
+  <div id="shell" class="glass-card p-8 md:p-10 rounded-3xl w-full animate__animated animate__fadeIn border border-slate-700/30">
+    
+    <!-- Unified Portal Branding Header -->
+    <div id="header" class="text-center mb-10">
+      <div class="relative inline-block mb-4">
+        <div class="absolute inset-0 bg-amber-400/20 blur-xl rounded-full"></div>
+        <img src="https://davrecruit.davcmc.in/assets/img/logo.png" class="h-16 relative z-10 filter drop-shadow-md">
+      </div>
+      <h1 class="text-2xl font-extrabold uppercase tracking-tight text-white mb-1">DAV Public Schools</h1>
+      <div class="flex items-center justify-center space-x-2">
+        <span class="h-px w-6 bg-slate-700"></span>
+        <p class="text-amber-400 font-bold text-10px tracking-widest uppercase">Bihar Zone-J (Buxar) <BR> Inhouse Training Certificate</p>
+        <span class="h-px w-6 bg-slate-700"></span>
+      </div>
+    </div>
+
+    <!-- Layout Module View: Teacher Configuration Routing Panel -->
+    <div id="teacherView" class="space-y-6">
+      <div class="space-y-1">
+        <label class="block text-10px uppercase tracking-wider font-bold text-slate-400 px-1">Select School Name </label>
+        <select id="school" onchange="updateSub()" class="w-full p-4 font-semibold text-sm cursor-pointer"></select>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="space-y-1">
+          <label class="block text-10px uppercase tracking-wider font-bold text-slate-400 px-1">Choose Your Subject</label>
+          <select id="subject" onchange="updateTeacher()" disabled class="w-full p-4 text-sm cursor-pointer"></select>
+        </div>
+        <div class="space-y-1">
+          <label class="block text-10px uppercase tracking-wider font-bold text-slate-400 px-1">Choose Your Name</label>
+          <select id="teacher" onchange="loadOptions()" disabled class="w-full p-4 text-sm cursor-pointer"></select>
+        </div>
+      </div>
+      
+      <div id="choiceBox" class="hidden space-y-3 pt-2">
+        <div class="flex justify-between items-center px-1">
+          <p class="text-10px font-bold text-amber-400 uppercase tracking-widest flex items-center gap-1.5">
+            <span class="material-icons-round text-xs">layers</span> Available Certifications Phases
+          </p>
+          <button onclick="selectAll(true)" class="text-10px text-slate-400 hover:text-amber-400 uppercase font-bold transition-colors">Select All</button>
+        </div>
+        <div id="choiceList" class="space-y-2.5 max-h-60 overflow-y-auto pr-1.5 rounded-xl"></div>
+      </div>
+      
+      <button onclick="generateBatch()" id="genBtn" disabled class="btn-gold w-full py-5 rounded-2xl opacity-30 flex items-center justify-center gap-2">
+        <span class="material-icons-round text-base">verified_user</span> 
+        <span class="text-xs uppercase tracking-wider font-extrabold">Generate Certificate(s)</span>
+      </button>
+    </div>
+
+    <!-- Layout Module View: Dynamic Database Administration Panel -->
+    <div id="adminView" class="hidden space-y-8 animate__animated animate__fadeIn">
+      <div class="flex justify-between items-center border-b border-slate-700/50 pb-4">
+        <h2 class="text-md font-bold uppercase tracking-wider flex items-center gap-2 text-slate-100">
+          <span class="material-icons-round text-amber-400">dashboard</span> Administrative Tools
+        </h2>
+        <button onclick="location.reload()" class="bg-slate-800/80 hover:bg-rose-950/40 border border-slate-700 px-4 py-1.5 rounded-xl text-10px font-bold text-slate-400 hover:text-rose-400 uppercase transition-all">Logout</button>
+      </div>
+      
+      <div id="stats" class="grid grid-cols-2 gap-3"></div>
+      <div><p class="text-xs font-bold mb-2">Last 5 certificates issued</p><ul id="recent" class="help"></ul></div>
+      <div id="adminCards" class="space-y-5">
+        <!-- Section: CSV Bulk File Integration Data Layer -->
+        <div class="p-6 bg-slate-900/40 rounded-2xl border border-slate-800">
+          <p class="text-10px font-bold text-slate-400 mb-4 uppercase tracking-widest flex items-center gap-1.5">
+            <span class="material-icons-round text-sm text-slate-400">cloud_upload</span> Bulk Training Records Upload (.csv)
+          </p>
+          <p class="help">Adds teachers to the Details sheet. Columns must follow the template order. A repeated certificate number is skipped, and only rows marked YES appear to teachers. Values must not contain commas.</p>
+          <div class="flex items-center justify-center w-full bg-slate-950/50 rounded-xl p-4 border border-dashed border-slate-700/60 hover:border-amber-400/40 transition-colors mb-4">
+            <input type="file" id="csvFile" accept=".csv" class="text-xs w-full cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-10px file:font-bold file:uppercase file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 file:transition-colors">
+          </div>
+          <div class="flex justify-between items-center">
+            <button onclick="processCSV()" class="btn-gold px-6 py-3 rounded-xl text-xs uppercase tracking-wider">Upload Records</button>
+            <button onclick="downloadTemplate()" class="text-10px text-blue-400 hover:text-blue-300 uppercase font-bold flex items-center gap-1 transition-colors">
+              <span class="material-icons-round text-sm">download</span> Get Template Matrix
+            </button>
+          </div>
+        </div>
+        
+        <!-- Section: Signature File Dynamic Storage Mapping Matrix -->
+        <div class="p-6 bg-slate-900/40 rounded-2xl border border-slate-800 space-y-4">
+          <p class="text-10px font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+            <span class="material-icons-round text-sm text-slate-400">gesture</span> Dynamic Signature Asset Assignment
+          </p>
+          <p class="help">Choose which signature prints for a venue and phase. Use * or leave blank for all. PNG with a transparent background works best; the newest matching upload is used. Left side is the Venue Coordinator, right side the Cluster Head.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input id="sigVenue" placeholder="Target Venue Filter (*)" class="w-full p-3.5 text-xs">
+            <input id="sigPhase" placeholder="Target Training Phase (*)" class="w-full p-3.5 text-xs">
+          </div>
+          
+          <div class="border-t border-slate-800 pt-4 space-y-2">
+            <label class="block text-10px uppercase tracking-widest text-amber-400 font-bold">1. Venue Coordinator Stamp (Left Panel Asset)</label>
+            <div class="flex items-center space-x-3 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800">
+              <input type="file" id="venueFile" class="text-xs flex-1 file:py-1.5 file:px-3 file:bg-slate-800 file:text-slate-300 file:border-0 file:rounded-lg file:text-10px file:font-bold file:uppercase hover:file:bg-slate-700">
+              <button onclick="processSig('VENUE')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-4 py-2 rounded-xl text-10px font-bold uppercase tracking-wider text-slate-200 transition-colors">Upload</button>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-800 pt-4 space-y-2">
+            <label class="block text-10px uppercase tracking-widest text-amber-400 font-bold">2. Cluster Head Stamp (Right Panel Asset)</label>
+            <div class="flex items-center space-x-3 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800">
+              <input type="file" id="clusterFile" class="text-xs flex-1 file:py-1.5 file:px-3 file:bg-slate-800 file:text-slate-300 file:border-0 file:rounded-lg file:text-10px file:font-bold file:uppercase hover:file:bg-slate-700">
+              <button onclick="processSig('CLUSTER')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-4 py-2 rounded-xl text-10px font-bold uppercase tracking-wider text-slate-200 transition-colors">Upload</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layout Module View: Task Completion Batch Listing Links Panel -->
+    <div id="final" class="hidden text-center animate__animated animate__zoomIn space-y-6">
+      <div class="w-16 h-16 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-full flex items-center justify-center mx-auto mb-2">
+        <span class="material-icons-round text-3xl">task_alt</span>
+      </div>
+      <h2 class="text-xl font-bold uppercase tracking-wide text-amber-400">Certificate Generated</h2>
+      <p class="text-slate-400 text-xs px-6 -mt-3">All Certificate Generated Successfully & Ready to Print/Download.</p>
+      <div id="links" class="space-y-3 max-h-64 overflow-y-auto pr-1"></div>
+      <button onclick="forceReset()" class="btn-gold w-full py-5 rounded-2xl text-xs uppercase tracking-wider font-extrabold flex items-center justify-center gap-2">
+        <span class="material-icons-round text-base">refresh</span> Start New Session
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Hidden Fixed Security Entrance Float Launcher Element -->
+  <div onclick="openLogin()" class="admin-fab flex items-center justify-center cursor-pointer"><span class="material-icons-round text-xl">admin_panel_settings</span></div>
+
+  <script>
+    let db = [], adminKey = '';
+    const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
+    function setTheme(t) { document.body.dataset.theme = t; document.getElementById('theme').value = t; store('theme', t); }
+    function setView(d) { document.body.classList.toggle('desk', d); document.getElementById('viewBtn').innerText = d ? 'Mobile view' : 'Computer view'; store('desk', d ? '1' : ''); }
+    setTheme(store('theme') || 'midnight'); setView(!!store('desk'));
+    function fail(e) { toggleWait(false); showToast(e.message, true); }
+    function loadStats() {
+      google.script.run.withFailureHandler(fail).withSuccessHandler(s => {
+        document.getElementById('stats').innerHTML = [['Total records', s.records], ['Active records', s.active], ['Certificates issued', s.issued], ['Schools', s.schools], ['Signature rules', s.signatures]]
+          .map(x => `<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+        const ul = document.getElementById('recent'); ul.innerHTML = '';
+        (s.recent.length ? s.recent : ['None yet']).forEach(t => ul.appendChild(document.createElement('li')).textContent = t);
+      }).getAdminStats(adminKey);
+    }
+    
+    function toggleWait(s, t) { document.getElementById('waitWindow').style.display = s ? 'flex' : 'none'; document.getElementById('waitText').innerText = t || "Processing Asset Pools..."; }
+    function openLogin() { document.getElementById('loginModal').style.display = 'flex'; }
+    function closeLogin() { document.getElementById('loginModal').style.display = 'none'; }
+    
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('uiToast');
+      const text = document.getElementById('toastMsg');
+      const icon = document.getElementById('toastIcon');
+      
+      toast.style.borderLeftColor = isError ? '#ef4444' : '#fbbf24';
+      icon.style.color = isError ? '#ef4444' : '#fbbf24';
+      icon.innerText = isError ? 'error_outline' : 'check_circle_outline';
+      text.innerText = msg;
+      
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 5000);
+    }
+
+    function verifyAdmin() {
+      const p = document.getElementById('adminPass').value;
+      toggleWait(true, "Authenticating Admin Keys...");
+      google.script.run.withSuccessHandler(res => { 
+        toggleWait(false); 
+        if(res) { 
+          closeLogin(); adminKey = p; loadStats();
+          document.getElementById('teacherView').classList.add('hidden'); 
+          document.getElementById('adminView').classList.remove('hidden'); 
+          showToast("Admin access token authorized.");
+        } else {
+          showToast("Access Denied: Invalid Security Signature", true);
+        }
+      }).withFailureHandler(fail).checkAdmin(p);
+    }
+
+    google.script.run.withSuccessHandler(data => { db = data; fill('school', [...new Set(data.map(d => d.school))], 'Select  Your School      Name'); }).getRawData();
+    function fill(id, items, hint) { const el = document.getElementById(id); el.innerHTML = `<option value="" disabled selected hidden>${hint}</option>`; items.sort().forEach(i => el.innerHTML += `<option value="${i}">${i}</option>`); el.disabled = false; }
+    function updateSub() { fill('subject', [...new Set(db.filter(d => d.school === document.getElementById('school').value).map(d => d.subject))], 'Select Training Subject Area'); }
+    function updateTeacher() { fill('teacher', [...new Set(db.filter(d => d.school === document.getElementById('school').value && d.subject === document.getElementById('subject').value).map(d => d.name))], 'Select Target Employee'); }
+    
+    function loadOptions() {
+      const matches = db.filter(d => d.school === document.getElementById('school').value && d.subject === document.getElementById('subject').value && d.name === document.getElementById('teacher').value);
+      const list = document.getElementById('choiceList'); list.innerHTML = ""; document.getElementById('choiceBox').classList.remove('hidden');
+      matches.forEach(m => {
+        const div = document.createElement('div'); div.className = "checkbox-card p-4 rounded-xl flex items-center space-x-4";
+        div.innerHTML = `<input type="checkbox" class="cert-check" data-id="${m.id}" onchange="updateSelection()"><div class="flex-1 uppercase font-bold"><p class="text-xs text-slate-100">${m.phase}</p><p class="text-[9px] text-slate-500 tracking-wider font-semibold mt-0.5">${m.certNo}</p></div>`;
+        list.appendChild(div);
+      });
+    }
+
+    function selectAll(val) { document.querySelectorAll('.cert-check').forEach(c => c.checked = val); updateSelection(); }
+    function updateSelection() { const c = document.querySelectorAll('.cert-check:checked').length; const b = document.getElementById('genBtn'); b.disabled = c === 0; b.style.opacity = c === 0 ? "0.3" : "1"; }
+
+    function generateBatch() {
+      const selectedChecks = Array.from(document.querySelectorAll('.cert-check:checked'));
+      const itemsToProcess = selectedChecks.map(c => db.find(d => d.id == c.dataset.id));
+      
+      toggleWait(true, `Generating ${itemsToProcess.length} Digital Certificate...`);
+      const linksDiv = document.getElementById('links'); 
+      linksDiv.innerHTML = "";
+
+      google.script.run.withSuccessHandler(responseArray => {
+        toggleWait(false);
+        responseArray.forEach(res => {
+          linksDiv.innerHTML += `<a href="${res.viewUrl}" target="_blank" class="flex items-center justify-between p-4 bg-slate-900/60 hover:bg-slate-800 rounded-xl text-xs text-amber-400 border border-slate-800 hover:border-amber-400/40 font-bold uppercase tracking-wider transition-all group"><span>${res.name} (Phase ${res.phase})</span><span class="material-icons-round text-sm opacity-60 group-hover:opacity-100 transition-opacity">open_in_new</span></a>`;
+        });
+        document.getElementById('teacherView').classList.add('hidden'); 
+        document.getElementById('final').classList.remove('hidden');
+        showToast("Batch structural credentials issued successfully.");
+      })
+      .withFailureHandler(err => {
+        toggleWait(false);
+        showToast("System runtime fault: " + err.message, true);
+      })
+      .generateBatchCertificates(itemsToProcess.map(d => d.certNo));
+    }
+
+    function downloadTemplate() {
+      const csv = "NAME,school Name,duration,Level,Subject,DOW,Venue,certificate NO,Phase,isActive\nJohn Doe,DAV Buxar,2 Days,PRT,Science,2026-03-20,Lab 01,DAV/BX/001,Phase 1,YES";
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'DAV_Template.csv'; a.click();
+    }
+
+    function processCSV() {
+      const file = document.getElementById('csvFile').files[0];
+      if(!file) { showToast("Error: Empty file buffer selection.", true); return; }
+      const reader = new FileReader();
+      reader.onload = e => {
+        const rows = e.target.result.split(/\r?\n/).map(r => r.split(","));
+        rows.shift();
+        toggleWait(true, "Processing Multi-Row Structural Stream...");
+        google.script.run.withSuccessHandler(m => { 
+          toggleWait(false); 
+          showToast(m); loadStats();
+        }).withFailureHandler(fail).uploadTrainingData(rows, adminKey);
+      };
+      reader.readAsText(file);
+    }
+
+    function processSig(typeString) {
+      const inputId = typeString === 'VENUE' ? 'venueFile' : 'clusterFile';
+      const file = document.getElementById(inputId).files[0];
+      const targetVenue = document.getElementById('sigVenue').value || "*";
+      const targetPhase = document.getElementById('sigPhase').value || "*";
+      
+      if(!file) { showToast(`Error: Asset targeted for field ${typeString} is unassigned.`, true); return; }
+      
+      const reader = new FileReader();
+      reader.onload = e => {
+        const fileObj = { data: e.target.result.split(",")[1], name: file.name, mimeType: file.type };
+        toggleWait(true, `Pushing Cryptographic Stamp Matrix...`);
+        google.script.run.withSuccessHandler(m => { 
+          toggleWait(false); 
+          showToast(m); 
+          document.getElementById(inputId).value = ""; loadStats();
+        }).withFailureHandler(fail).uploadSignatureFile(fileObj, { venue: targetVenue, phase: targetPhase, type: typeString }, adminKey);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function forceReset() { google.script.run.withSuccessHandler(url => window.open(url, '_top')).getScriptURL(); }
+  </script>
+</body>
+</html>

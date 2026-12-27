@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #0f172a; color: white; font-family: 'Inter', sans-serif; }
+    .receipt { background: #1e293b; border: 1px solid #334155; border-top: 5px solid #fbbf24; }
+    .label { color: #64748b; font-size: 8px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; }
+    .value { font-size: 13px; font-weight: 700; text-transform: uppercase; }
+    @keyframes pop { from { opacity:0; transform:translateY(24px) scale(.94) } }
+    .receipt { animation: pop .6s both; }
+    @media (prefers-reduced-motion:reduce) { .receipt { animation:none } }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+  <div class="receipt p-6 rounded-3xl w-full max-w-sm shadow-2xl">
+    <div class="text-center mb-8">
+      <img src="https://davrecruit.davcmc.in/assets/img/logo.png" class="h-10 mx-auto mb-4">
+      <? if (cert) { ?> 
+        <p class="text-amber-400 font-black text-[9px] tracking-[0.2em] uppercase">Verified Cryptographic Record</p> 
+      <? } ?>
+    </div>
+    
+    <? if (cert) { ?>
+      <div class="space-y-5">
+        <div class="border-b border-slate-700 pb-2"><p class="label">Teacher</p><p class="value"><?= cert.name ?></p></div>
+        <div class="border-b border-slate-700 pb-2"><p class="label">Subject</p><p class="value"><?= cert.subject ?> (<?= cert.phase ?>)</p></div>
+        <div class="border-b border-slate-700 pb-2"><p class="label">School</p><p class="value text-xs text-slate-300"><?= cert.school ?></p></div>
+        <div class="grid grid-cols-2 gap-4">
+          <div><p class="label">Level</p><p class="value"><?= cert.level ?></p></div>
+          <div><p class="label">Duration</p><p class="value"><?= cert.duration ?></p></div>
+        </div>
+        <div class="mt-6 bg-slate-800 p-5 rounded-2xl text-center border border-slate-700">
+          <p class="label mb-1">Secure Validation PIN</p>
+          <p class="text-xl font-mono font-black text-amber-400 tracking-widest"><?= cert.pin ?></p>
+        </div>
+      </div>
+    <? } else { ?>
+      <div class="text-center py-10">
+        <p class="text-red-500 font-black text-5xl mb-4">✕</p>
+        <p class="text-slate-400 text-xs font-bold uppercase tracking-wide">Unauthorized Record</p>
+        <p class="text-slate-600 text-[9px] mt-2 px-4">Verification link payload mismatch or key parameters missing from ledger dataset link.</p>
+      </div>
+    <? } ?>
+    <p class="text-center mt-10 text-[7px] text-slate-600 uppercase font-black tracking-[0.3em]">DAV Public School Buxar Ledger</p>
+  </div>
+</body>
+</html>
