@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Tailwind CSS and Animate.css for fluid styling and transitions -->
   <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
@@ -345,6 +347,24 @@
   <!-- Hidden Fixed Security Entrance Float Launcher Element -->
   <div onclick="openLogin()" class="admin-fab flex items-center justify-center cursor-pointer"><span class="material-icons-round text-xl">admin_panel_settings</span></div>
 
+  <script>
+    // Used only outside Apps Script (e.g. GitHub Pages)
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzTjKmzjU9oqG0TSW2Lv3Te1mEnyw5y1T7rUwuKUT9ndEYbRCnPHWd6NaAARmQf-X-X/exec';
+    if (!window.google || !google.script) {
+      const runner = (ok, bad) => new Proxy({}, { get: (_, name) => {
+        if (name === 'withSuccessHandler') return f => runner(f, bad);
+        if (name === 'withFailureHandler') return f => runner(ok, f);
+        return (...args) => {
+          if (name === 'getScriptURL') return ok(location.href);
+          fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: name, args }) })
+            .then(r => r.json())
+            .then(r => { if (r.error) throw new Error(r.error); if (ok) ok(r.result); })
+            .catch(e => bad ? bad(e) : alert('Could not reach the server: ' + e.message));
+        };
+      } });
+      window.google = { script: { get run() { return runner(); } } };
+    }
+  </script>
   <script>
     let db = [], adminKey = '';
     const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
