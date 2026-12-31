@@ -1,257 +1,32 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Workshop uploads</title>
-<style>
-:root{--m:#7a1f2b;--g:#f4b23c;--ink:#241a1c}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0 auto;max-width:480px;background:#f5f3f6;color:var(--ink);font:16px/1.4 system-ui,sans-serif;overscroll-behavior-y:none;padding-bottom:90px}
-header{background:linear-gradient(135deg,#7a1f2b,#b23a48);color:#fff;display:flex;gap:12px;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 22px;border-radius:0 0 26px 26px}
-header img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:50%;padding:4px;animation:pop .6s}
-h1{font-size:1.2rem;margin:0}section{padding:14px;animation:up .35s}
-.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;border-top:3px solid var(--g);animation:up .4s}
-label{display:block;font-weight:600;font-size:.85rem;margin-bottom:10px}
-select,input,button{font:inherit}
-select,input:not([type=checkbox]):not([type=file]){width:100%;min-height:46px;margin-top:4px;padding:8px 10px;border:1.5px solid #d8cfd3;border-radius:10px;background:#fff}
-.drop{display:block;border:2px dashed var(--m);border-radius:12px;padding:16px;text-align:center;word-break:break-all;margin-bottom:10px;transition:.2s}
-.drop.has{background:#fff4dc;border-style:solid}.off .drop{opacity:.4}.done{border-color:#1d8a52}
-button{min-height:48px;border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:#eee6e9;color:var(--m);transition:transform .12s}
-button:active{transform:scale(.96)}.main{background:var(--m);color:#fff;width:100%}
-nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:flex;gap:8px;background:#fff;padding:10px 10px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #0001}
-nav button{flex:1}nav .on{background:var(--g);color:var(--ink)}
-#modal{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:5}
-#sheet{background:#fff;width:100%;max-width:480px;max-height:85dvh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:sheet .35s;text-align:center}
-#sheet button{width:100%;margin-top:8px}#sheet label{text-align:left}
-.bar{height:12px;background:#eee;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--g);transition:width .4s}
-.tick{width:96px;height:96px;fill:none;stroke:#1d8a52;stroke-width:6;stroke-linecap:round;animation:pop .6s}
-.tick *{stroke-dasharray:200;stroke-dashoffset:200;animation:draw .8s .2s forwards}
-.bit{position:fixed;top:-10px;width:9px;height:14px;z-index:9;animation:fall 2.2s ease-in forwards}
-.meta{font-size:.85rem;color:#6b5d61;margin:4px 0 8px}
-@keyframes up{from{opacity:0;transform:translateY(18px)}}@keyframes pop{from{transform:scale(0)}70%{transform:scale(1.15)}}
-@keyframes sheet{from{transform:translateY(100%)}}@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}.bit{display:none}}
-</style>
-</head>
-<body>
-<header><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="DAV logo" onerror="this.hidden=true"><h1>Workshop uploads</h1></header>
-
-<section id="up">
-  <div class="card" id="details"></div>
-  <div id="boxes"></div>
-  <button id="add" style="width:100%;margin-bottom:10px">Add another file</button>
-  <button id="send" class="main">Upload files</button>
-</section>
-<section id="view" hidden>
-  <input id="search" placeholder="Search school, subject, file…">
-  <p><button id="refresh">Refresh list</button></p>
-  <div id="list"></div>
-</section>
-<nav><button data-tab="up" class="on">Upload</button><button data-tab="view">View files</button></nav>
-<div id="modal" hidden><div id="sheet"></div></div>
-
-<script>
-// Paste your Apps Script web app URL (ends in /exec)
-const API = 'https://script.google.com/macros/s/AKfycbybohdGvmqiPFSHTlxVwC3njUj8VmLmDbQfkJw-3mXsY0Q1CqZMqBWP7AzoU-pRLOYY/exec';
-
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const uid = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
-const PHASES = ['Phase - I','Phase - II','Phase - III','Other'], DAYS = ['Day-1','Day-2','Day-3','Day-4'];
-const TYPES = ['Activity Sheet','Homework','Assignment','Other'], RP = ['Activity Sheet','Presentation','Handout','Notes','Other'];
-const OTHER = 'Not in list';
-const teacherName = () => String((S.v.teacher === OTHER ? S.v.teacherOther : S.v.teacher) || '').trim();
-const teacherList = v => [...new Set((L.teachers || []).filter(t => t[0] === v.school && t[1] === v.subject && t[2] === v.level).map(t => t[3]))].sort().concat(OTHER);
-const ACCEPT = '.doc,.docx,.xls,.xlsx,.csv,.pdf,image/*,video/*,.heic,.mkv';
-const opts = (list, v) => '<option value="">Select</option>' + list.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('');
-
-async function call(action, body = {}) {
-  const res = await fetch(API, { method: 'POST', body: JSON.stringify({ action, ...body }) }); // text/plain avoids CORS preflight
-  const j = await res.json();
-  if (!j.ok) throw new Error(j.error);
-  return j.data;
-}
-
-/* ---------- saved state: text in localStorage, files in IndexedDB ---------- */
-let S = { v: {}, boxes: [] }, L = { schools: [], levels: {} }, files = {}, busy = false, rows = [];
-try { S = JSON.parse(localStorage.dav) || S; } catch (e) {}
-try { L = JSON.parse(localStorage.davLists) || L; } catch (e) {}
-const save = () => { try { localStorage.dav = JSON.stringify(S); } catch (e) {} };
-const db = new Promise((ok, no) => {
-  const r = indexedDB.open('dav', 1);
-  r.onupgradeneeded = () => r.result.createObjectStore('f');
-  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
-});
-async function idb(method, ...args) {
-  const d = await db;
-  return new Promise((ok, no) => {
-    const t = d.transaction('f', 'readwrite'), r = t.objectStore('f')[method](...args);
-    t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error);
-  });
-}
-
-/* ---------- form ---------- */
-const newBox = () => ({ uid: uid(), type: '', other: '', none: false, done: false });
-const isRP = () => S.v.by === 'Resource Person';
-function render() {
-  const v = S.v, locked = S.boxes.some(b => b.done) ? 'disabled' : '';
-  const sel = (k, label, list) => `<label>${label}<select data-k="${k}" ${locked}>${opts(list, v[k])}</select></label>`;
-  const inp = (k, label, type) => `<label>${label}<input data-k="${k}" type="${type}" value="${esc(v[k])}" ${locked}></label>`;
-  $('details').innerHTML = sel('school','School name',L.schools) + sel('subject','Subject',Object.keys(L.levels)) +
-    sel('level','Level',L.levels[v.subject] || []) + sel('teacher','Teacher name',teacherList(v)) +
-    (v.teacher === OTHER ? inp('teacherOther','Type teacher name','text') : '') + sel('phase','Phase',PHASES) + sel('day','Day',DAYS) +
-    inp('date','Date','date') + sel('by','Uploaded by',['Teacher','Resource Person']) + inp('email','Your email (needed to edit later)','email');
-  $('boxes').innerHTML = S.boxes.map((b, i) => `<div class="card ${b.none ? 'off' : ''} ${b.done ? 'done' : ''}" data-i="${i}">
-    <label>Document type ${i + 1}<select data-b="type" ${b.done ? 'disabled' : ''}>${opts(isRP() ? RP : TYPES, b.type)}</select></label>
-    ${b.type === 'Other' ? `<label>Name the document type<input data-b="other" maxlength="60" value="${esc(b.other)}"></label>` : ''}
-    <label class="drop ${b.name ? 'has' : ''}">${b.done ? 'Uploaded ✔' : esc(b.name || 'Tap to choose a file')}<input type="file" data-b="file" accept="${ACCEPT}" hidden ${b.none || b.done ? 'disabled' : ''}></label>
-    ${isRP() ? `<label><input type="checkbox" data-b="none" ${b.none ? 'checked' : ''} ${b.done ? 'disabled' : ''}> No Document</label>` : ''}</div>`).join('');
-  $('add').hidden = v.by !== 'Teacher';
-}
-$('up').addEventListener('input', e => {
-  const k = e.target.dataset.k;
-  if (k) { S.v[k] = e.target.value; save(); }
-  if (e.target.dataset.b === 'other') { S.boxes[e.target.closest('[data-i]').dataset.i].other = e.target.value; save(); }
-});
-$('up').addEventListener('change', async e => {
-  const { k, b } = e.target.dataset;
-  if (k === 'subject') S.v.level = '';
-  if (['school','subject','level'].includes(k)) S.v.teacher = S.v.teacherOther = '';
-  if (['school','subject','level','teacher'].includes(k)) render();
-  if (k === 'by') {
-    S.boxes.forEach(x => { delete files[x.uid]; idb('delete', x.uid).catch(() => {}); });
-    S.boxes = Array.from({ length: isRP() ? 10 : S.v.by ? 1 : 0 }, newBox); render();
-  }
-  if (b) {
-    const box = S.boxes[e.target.closest('[data-i]').dataset.i];
-    if (b === 'type') box.type = e.target.value;
-    if (b === 'none') box.none = e.target.checked;
-    if (b === 'file' && e.target.files[0]) {
-      const f = e.target.files[0];
-      if (f.size > 500 * 1048576) return tell('File is over 500 MB.');
-      files[box.uid] = f; box.name = f.name;
-      idb('put', f, box.uid).catch(() => tell('This file is too large to save on the phone. Keep the app open until it uploads.'));
-    }
-    if (b !== 'other') render();
-  }
-  save();
-});
-$('add').onclick = () => { S.boxes.push(newBox()); save(); render(); };
-
-/* ---------- sheets and upload ---------- */
-function show(html) { $('sheet').innerHTML = html; $('modal').hidden = false; }
-const close = () => $('modal').hidden = true;
-function tell(msg) { show(`<p>${esc(msg)}</p><button class="main" onclick="close_()">OK</button>`); }
-window.close_ = close;
-function ask(html, yes) {
-  return new Promise(ok => {
-    show(`${html}<button class="main" id="yes">${yes}</button><button id="no">Cancel</button>`);
-    $('yes').onclick = () => { close(); ok(true); }; $('no').onclick = () => { close(); ok(false); };
-  });
-}
-const b64 = blob => new Promise((ok, no) => {
-  const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => no(new Error('Choose the file again.')); r.readAsDataURL(blob);
-});
-
-$('send').onclick = async () => {
-  const v = S.v;
-  if (['school','subject','level','phase','day','date','by','email'].some(k => !v[k])) return tell('Fill in all the details first.');
-  if (!teacherName()) return tell('Choose or type the teacher name.');
-  if (!/^\S+@\S+\.\S+$/.test(v.email)) return tell('Check your email address.');
-  const bad = S.boxes.findIndex(b => !b.done && !b.none && (!b.type || !files[b.uid] || (b.type === 'Other' && !b.other.trim())));
-  if (bad > -1) return tell(`Box ${bad + 1}: choose the document type and file.`);
-  const count = S.boxes.filter(b => !b.none).length;
-  if (!await ask(`<h2>Upload now?</h2><p>${esc(v.school)}<br>${esc(teacherName())}<br>${esc(v.subject)}, ${esc(v.level)}<br>${esc(v.phase)}, ${esc(v.day)}, ${esc(v.date)}<br><b>${count} file(s)</b></p>`, 'Yes, upload')) return;
-  busy = true;
-  show('<h2>Uploading</h2><p id="stat">Starting…</p><div class="bar"><i id="fill"></i></div><p>Keep this app open if you can.</p>');
-  let lock; try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
-  try {
-    for (const [i, b] of S.boxes.entries()) {
-      if (b.done) continue;
-      const meta = { ...v, teacher: teacherName(), uid: b.uid }, type = b.type === 'Other' ? b.other.trim() : b.type || 'Box ' + (i + 1);
-      if (b.none) await call('nodoc', { meta, type });
-      else {
-        const f = files[b.uid], step = 5 * 1048576;
-        const r = await call('start', { meta, type, name: f.name, size: f.size });
-        if (!r.done) for (let at = 0; at < f.size; at += step) {
-          $('stat').textContent = `File ${i + 1} of ${S.boxes.length}: ${f.name}`;
-          $('fill').style.width = (at / f.size * 100) + '%';
-          await call('chunk', { ticket: r.ticket, at, data: await b64(f.slice(at, at + step)) });
-        }
-      }
-      b.done = true; save(); idb('delete', b.uid).catch(() => {});
-    }
-    const email = v.email;
-    S = { v: { email }, boxes: [] }; files = {}; save(); render();
-    show('<svg class="tick" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><path d="M28 52l15 15 30-33"/></svg><h2>Upload complete</h2><p>Your files are saved.</p><button class="main" onclick="close_()">Done</button>');
-    for (let i = 0; i < 60; i++) {
-      const p = document.createElement('i'); p.className = 'bit';
-      p.style.cssText = `left:${Math.random() * 100}%;background:${['#f4b23c','#7a1f2b','#1d8a52','#3b6fd4'][i % 4]};animation-delay:${Math.random()}s`;
-      document.body.append(p); setTimeout(() => p.remove(), 3500);
-    }
-  } catch (err) { render(); tell(err.message + ' Your work is saved. Tap Upload files to send the rest.'); }
-  busy = false; lock?.release();
-};
-
-/* ---------- view, OTP, edit, delete ---------- */
-function drawList() {
-  const q = $('search').value.toLowerCase();
-  $('list').innerHTML = rows.filter(r => Object.values(r).join(' ').toLowerCase().includes(q)).map(r => `<div class="card">
-    <b>${esc(r['File name'])}</b><div class="meta">${esc(r.School)}<br>Teacher: ${esc(r['Teacher Name'])}<br>${esc(r.Subject)}, ${esc(r.Level)}<br>${esc(r.Phase)}, ${esc(r.Day)}, ${esc(r.Date)}<br>${esc(r['Document Type'])}, by ${esc(r['Uploaded by'])}</div>
-    ${/^https:\/\/drive\.google\.com\//.test(r.Link) ? `<a href="${esc(r.Link)}" target="_blank" rel="noopener"><button>View</button></a>` : ''}
-    <button data-id="${esc(r.ID)}">Edit</button></div>`).join('') || '<p>No files found.</p>';
-}
-async function loadList() {
-  $('list').innerHTML = '<p>Loading…</p>';
-  try { rows = await call('list'); drawList(); } catch (e) { $('list').innerHTML = `<p>${esc(e.message)}</p>`; }
-}
-$('search').oninput = drawList; $('refresh').onclick = loadList;
-$('list').onclick = e => {
-  const id = e.target.dataset.id;
-  if (!id) return;
-  show(`<h2>Verify your email</h2><label>Email used for upload<input id="em" type="email" value="${esc(S.v.email)}"></label><p id="err"></p><button class="main" id="get">Send OTP</button><button onclick="close_()">Cancel</button>`);
-  $('get').onclick = async () => {
-    const email = $('em').value; $('get').disabled = true;
-    try {
-      await call('otp', { id, email });
-      show('<h2>Enter OTP</h2><label>Sent to your email<input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><p id="err"></p><button class="main" id="ok">Verify</button><button onclick="close_()">Cancel</button>');
-      $('ok').onclick = async () => {
-        try { editor(rows.find(r => r.ID === id), await call('verify', { id, email, code: $('code').value })); }
-        catch (x) { $('err').textContent = x.message; }
-      };
-    } catch (x) { $('err').textContent = x.message; $('get').disabled = false; }
-  };
-};
-function editor(r, token) {
-  show(`<h2>Edit record</h2><label>Phase<select id="ep">${opts(PHASES, r.Phase)}</select></label><label>Day<select id="ed">${opts(DAYS, r.Day)}</select></label>
-    <label>Date<input id="edt" type="date" value="${esc(r.Date)}"></label><label>Document type<input id="ety" value="${esc(r['Document Type'])}"></label>
-    <p id="err"></p><button class="main" id="sv">Save changes</button><button id="del">Delete</button><button onclick="close_()">Cancel</button>`);
-  const run = async (action, body) => {
-    try { await call(action, { token, ...body }); close(); loadList(); } catch (x) { tell(x.message); }
-  };
-  $('sv').onclick = () => run('edit', { changes: { Phase: $('ep').value, Day: $('ed').value, Date: $('edt').value, 'Document Type': $('ety').value } });
-  $('del').onclick = async () => { if (await ask('<h2>Delete this file?</h2><p>It moves to Drive trash.</p>', 'Delete')) run('remove', {}); };
-}
-
-/* ---------- tabs and start ---------- */
-function tab(name) {
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-  $('up').hidden = name !== 'up'; $('view').hidden = name !== 'view';
-  S.tab = name; save(); if (name === 'view') loadList();
-}
-document.querySelector('nav').onclick = e => e.target.dataset.tab && tab(e.target.dataset.tab);
-addEventListener('beforeunload', e => { if (busy) e.preventDefault(); });
-(async () => {
-  for (const b of S.boxes) if (!b.done && b.name) {
-    files[b.uid] = await idb('get', b.uid).catch(() => null);
-    if (!files[b.uid]) b.name = '';
-  }
-  render(); tab(S.tab || 'up');
-  try { L = await call('lists'); localStorage.davLists = JSON.stringify(L); render(); }
-  catch (e) { if (!L.schools.length) tell('Could not load school list. Check the web app URL and your internet.'); }
-})();
-</script>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111c44"><title>DAV Teacher Training | Digital Hub</title><link rel="icon" href="assets/img/icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+:root{--bg:#f4f6fc;--card:#fff;--text:#172247;--muted:#727e99;--line:#e5eaf5;--blue:#5149d8;--nav:#111c44;--shadow:0 12px 34px #1f325112}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Manrope,system-ui,sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #f8b836;outline-offset:3px}button:disabled{opacity:.55;cursor:not-allowed}a{text-decoration:none;color:inherit}.shell{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}.sidebar{background:#121c43;color:#c0cbeb;position:sticky;top:0;height:100dvh;padding:26px 16px;display:flex;flex-direction:column;gap:24px;z-index:5}.brand{display:flex;gap:11px;align-items:center;color:#fff;padding:0 11px}.brand img{width:44px;height:44px;object-fit:contain;border-radius:50%;background:white;padding:3px}.brand b{font-size:15px}.brand small{display:block;font-size:10px;color:#acb8d8;letter-spacing:1.2px}.nav-title{font-size:10px;font-weight:800;letter-spacing:2px;color:#8493c0;padding:4px 15px}.nav-list{display:grid;gap:7px}.nav-btn{border:0;color:#c3cce5;background:transparent;text-align:left;display:flex;gap:12px;align-items:center;padding:13px 15px;border-radius:12px;font-weight:700;width:100%;transition:.2s}.nav-btn span{font-size:19px}.nav-btn:hover,.nav-btn.active{background:#2a366b;color:white}.nav-btn.active:before{content:'';width:3px;height:24px;border-radius:5px;background:#efb847;margin-left:-10px}.side-bottom{margin-top:auto;padding:16px;border:1px solid #ffffff1a;border-radius:16px;background:#ffffff0c;font-size:11px}.side-bottom b{display:block;color:#fff;font-size:13px}.main{min-width:0}.topbar{height:74px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;padding:0 clamp(18px,3.5vw,50px);border-bottom:1px solid var(--line)}.crumb{font-size:12px;color:var(--muted)}.top-right{display:flex;gap:10px;align-items:center}.round{background:#f1f3fa;border:1px solid #e8ebf5;border-radius:12px;min-width:40px;height:40px;font-size:19px}.avatar{width:39px;height:39px;border-radius:12px;background:#ede9ff;color:#5848c6;display:grid;place-items:center;font-weight:800}.content{padding:28px clamp(16px,3.5vw,50px) 70px;max-width:1660px;margin:auto}.hero{background:linear-gradient(115deg,#161e58,#4537af 55%,#7355cc);color:#fff;border-radius:23px;min-height:232px;padding:clamp(23px,4vw,42px);position:relative;overflow:hidden;display:flex;align-items:center;box-shadow:0 16px 42px #302e8750}.hero:before,.hero:after{content:'';position:absolute;border:1px solid #ffffff35;width:380px;height:380px;border-radius:50%;right:-65px;top:-150px;animation:orbit 15s ease-in-out infinite}.hero:after{width:275px;height:275px;right:60px;top:15px;animation-delay:-4s}.hero-emoji{position:absolute;right:10%;top:48%;font-size:92px;transform:translateY(-50%);filter:drop-shadow(0 15px 14px #150d5577);animation:bob 5s ease-in-out infinite}.eyebrow{font-size:12px;color:#e9c777;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.hero h1{font-size:clamp(25px,3vw,39px);line-height:1.25;margin:12px 0;max-width:650px;position:relative}.hero p{margin:0;color:#e4e5ff;max-width:540px;font-size:14px;position:relative}.hero .cta{display:inline-block;background:#ffc862;color:#1d2556;padding:11px 19px;border-radius:12px;font-weight:800;margin-top:22px;position:relative}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:22px 0 33px}.stat{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:var(--shadow)}.stat-icon{width:45px;height:45px;border-radius:13px;background:#f0edff;display:grid;place-items:center;font-size:22px}.stat:nth-child(2) .stat-icon{background:#e8f9f1}.stat:nth-child(3) .stat-icon{background:#fff4e1}.stat:nth-child(4) .stat-icon{background:#e6f4ff}.stat b{font-size:24px;display:block;line-height:1.25}.stat small{font-size:11px;color:var(--muted);font-weight:700}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.section-head h2{font-size:21px;margin:0}.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px}.controls{display:flex;gap:11px;flex-wrap:wrap;margin:0 0 19px}.search{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 13px;flex:1;min-width:180px}.search input{padding:13px 0;border:0;outline:none;min-width:0;flex:1;color:var(--text);background:transparent}.select{border:1px solid var(--line);border-radius:12px;background:white;color:var(--text);padding:11px 13px;min-width:140px}.pill{padding:11px 16px;border-radius:12px;background:#eeeaff;color:#5946bd;border:0;font-weight:800}.modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.module{position:relative;display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:23px;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s;animation:rise .5s both;overflow:hidden}.module:hover{transform:translateY(-5px);box-shadow:0 22px 42px #23306122}.module:before{content:'';position:absolute;left:0;top:0;right:0;height:4px;background:var(--accent)}.module-icon{width:54px;height:54px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 13%,white);border-radius:16px;font-size:28px;margin-bottom:17px}.module-top{display:flex;justify-content:space-between;gap:8px}.tag{font-size:10px;font-weight:800;letter-spacing:.3px;border-radius:6px;background:#f2f3f8;color:#78819a;padding:4px 7px;height:max-content}.module h3{font-size:16px;margin:0 0 7px}.module p{font-size:12px;color:var(--muted);line-height:1.7;margin:0 0 24px;flex:1}.card-foot{display:flex;gap:10px;align-items:center}.open{border:0;border-radius:11px;padding:10px 15px;background:var(--accent);color:white;font-weight:800;text-align:center;flex:1}.preview{border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:#fff;font-size:17px}.empty{grid-column:1/-1;text-align:center;padding:45px 20px;background:#fff;border-radius:18px;color:var(--muted)}.footer{text-align:center;color:#9aa4bd;font-size:11px;margin:40px 0 0}.overlay{position:fixed;inset:0;background:#0a1035b9;z-index:20;display:none;place-items:center;padding:16px;backdrop-filter:blur(7px)}.overlay.show{display:grid}.modal{background:#fff;width:min(100%,660px);max-height:90dvh;overflow:auto;border-radius:22px;box-shadow:0 35px 80px #0004;padding:24px;animation:rise .25s}.modal.large{width:min(100%,1250px);height:90dvh;display:flex;flex-direction:column;padding:16px}.modal h2{margin:0;font-size:21px}.modal p{color:var(--muted);font-size:12px}.modal-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.modal iframe{border:1px solid var(--line);border-radius:12px;flex:1;width:100%;background:white}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:800}.field.full{grid-column:1/-1}.field input,.field select{min-height:44px;border:1px solid #d9dfec;border-radius:10px;padding:9px 12px;background:white;width:100%}.actions{display:flex;gap:9px;justify-content:end;margin-top:20px;flex-wrap:wrap}.btn{border:0;border-radius:11px;background:#5548ce;color:white;font-weight:800;padding:11px 17px}.btn.secondary{background:#f2f3fa;color:#384268}.btn.danger{background:#fee9ea;color:#be293b}.manage-item{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:11px 0}.manage-item b{font-size:13px;flex:1}.manage-item small{color:var(--muted);display:block;font-size:10px}.manage-item button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px;font-size:12px}.notice{font-size:12px;padding:12px;border-radius:10px;background:#f3f5ff;color:#4d5484;margin:12px 0}.notice.ok{background:#e9faef;color:#14763b}.notice.error{background:#fff0f0;color:#b82435}.mobile-menu{display:none}.scrim{display:none}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@keyframes bob{50%{transform:translateY(calc(-50% - 12px))}}@keyframes orbit{50%{transform:translate(20px,20px) rotate(25deg)}}@media(max-width:1100px){.modules{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:780px){.shell{display:block}.sidebar{position:fixed;left:0;top:0;bottom:0;width:260px;transform:translateX(-105%);transition:transform .25s;box-shadow:18px 0 50px #0003}.sidebar.open{transform:translateX(0)}.mobile-menu{display:inline-grid;place-items:center}.scrim.show{display:block;position:fixed;inset:0;background:#080e2c8a;z-index:4}.topbar{height:62px;padding:0 18px}.hero{min-height:205px}.hero-emoji{font-size:65px;right:5%;opacity:.36}.content{padding:18px 15px 55px}.stats{margin:16px 0 27px}}@media(max-width:530px){.modules{grid-template-columns:1fr}.stats{gap:9px}.stat{padding:12px;gap:8px}.stat-icon{height:38px;width:38px;font-size:19px}.stat b{font-size:19px}.stat small{font-size:10px}.hero{border-radius:18px;padding:26px 23px}.hero h1{font-size:26px}.hero p{font-size:12px}.module{padding:19px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.modal{padding:18px}.crumb{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body><div class="shell"><aside class="sidebar" id="sidebar"><div class="brand"><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="DAV Logo"><div><b>DAV Public Schools</b><small>BIHAR ZONE - J</small></div></div><div><div class="nav-title">MAIN MENU</div><nav class="nav-list" id="nav"><button class="nav-btn active" data-cat="All"><span>▦</span> Overview</button><button class="nav-btn" data-cat="Teachers"><span>👨‍🏫</span> Teachers</button><button class="nav-btn" data-cat="Schools"><span>🏫</span> Schools</button><button class="nav-btn" data-cat="Office"><span>📊</span> Administration</button><button class="nav-btn" data-cat="Resources"><span>📚</span> Resources</button></nav></div><div class="side-bottom"><b>🎓 Capacity Building</b>Empowering teachers through technology and collaboration.<p style="margin-bottom:0">2026–27 • Bihar Zone-J</p></div></aside><div class="scrim" id="scrim"></div><div class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="round mobile-menu" id="menu" aria-label="Toggle menu">☰</button><div><b style="font-size:14px">Training Management Portal</b><div class="crumb">Home / <span id="breadcrumb">Overview</span></div></div></div><div class="top-right"><button class="round" id="theme" title="Toggle dark mode">☾</button><button class="round" id="sync" title="Refresh GitHub file list">↻</button><div class="avatar">DAV</div></div></header><div class="content"><section class="hero"><div><div class="eyebrow">✦ Digital Learning Ecosystem</div><h1>Empowering Educators.<br>Inspiring Excellence.</h1><p>Your central platform for teacher training, resources, registration, schedules and professional growth.</p><a class="cta" href="#modules">Explore Modules →</a></div><div class="hero-emoji" aria-hidden="true">🎓</div></section><section class="stats"><div class="stat"><div class="stat-icon">🧩</div><div><b id="total">0</b><small>Available Modules</small></div></div><div class="stat"><div class="stat-icon">👩‍🏫</div><div><b id="teachers">0</b><small>Teacher Tools</small></div></div><div class="stat"><div class="stat-icon">🏢</div><div><b id="office">0</b><small>Office Tools</small></div></div><div class="stat"><div class="stat-icon">✨</div><div><b>24/7</b><small>Digital Access</small></div></div></section><section id="modules"><div class="section-head"><div><h2>Explore Training Modules</h2><p id="subtitle">Discover all your training tools and resources in one place.</p></div><button class="pill" id="manage">⚙ Manage Dashboard</button></div><div class="controls"><label class="search">⌕ <input type="search" id="search" placeholder="Search modules, files or keywords…" aria-label="Search modules"></label><select class="select" id="category" aria-label="Filter category"><option>All</option><option>Teachers</option><option>Schools</option><option>Office</option><option>Resources</option></select><select class="select" id="sort" aria-label="Sort modules"><option value="default">Recommended</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select></div><div id="grid" class="modules"></div></section><footer class="footer">© <span id="year"></span> DAV PUBLIC SCHOOLS • BIHAR ZONE - J • TEACHER TRAINING PORTAL</footer></div></div></div><div class="overlay" id="overlay" role="presentation"><div class="modal" id="dialog" role="dialog" aria-modal="true" aria-label="Dashboard manager"></div></div><script>
+'use strict';
+const REPO='DAVPSBZ/TeacherTraining', BASE='https://api.github.com/repos/'+REPO, STORE='dav_dashboard_overrides_v2';
+const defaults={
+'need.html':['📝','Training Needs Proforma','Collect teacher training requirements and professional development preferences.','Teachers','#5c63ec'],
+'SchReg.html':['🏫','School Registration','Register school teachers, import Excel lists and manage submissions.','Schools','#0f9c83'],
+'mt.html':['🎓','Master Trainers','Register resource persons and browse the master trainer directory.','Teachers','#8b57db'],
+'Schedule.html':['📅','Workshop Schedules','Access training schedules, workshop plans and working papers.','Resources','#e79a36'],
+'Feedback.html':['⭐','Training Feedback','Submit and review session feedback for capacity-building programmes.','Teachers','#e25d8d'],
+'Report.html':['📊','Training Reports','Prepare registration, attendance, observation and training reports.','Office','#1689b8'],
+'admin.html':['🔐','Administration Panel','Manage training needs responses, summaries and downloads.','Office','#d26b52'],
+'material.html':['📚','Training Materials & Assignments','Upload and access presentations, assignments, handouts and resources.','Resources','#c69236'],
+'main.html':['☁️','Workshop File Uploads','Upload workshop files and browse submitted documents.','Resources','#6479d8'],
+'photo.html':['📸','Training Highlights','Explore training event photographs and programme highlights.','Resources','#cc61a6'],
+'Cer.html':['🏅','Certificates','Access the certificate creation and management module.','Office','#119984'],
+'Verify.html':['✅','Certificate Verification','Verify the authenticity of training certificates.','Office','#46a06d']};
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), validPath=p=>/^(?!\/)(?!.*\.\.)(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.html$/i.test(p)&&!p.includes('\\'), validColor=c=>/^#[0-9a-f]{6}$/i.test(c), cats=['Teachers','Schools','Office','Resources'];
+let overrides={}, published={}, discovered=[], active='All', ready=false, previewPath='';try{overrides=JSON.parse(localStorage.getItem(STORE)||'{}')||{}}catch{overrides={}}
+const save=()=>localStorage.setItem(STORE,JSON.stringify(overrides));
+function entries(){const paths=[...new Set([...Object.keys(defaults),...discovered,...Object.keys(published),...Object.keys(overrides)])].filter(validPath);return paths.map(path=>{let def=defaults[path]||['📄',path.replace(/\.html$/i,'').replace(/[-_]/g,' '),'Open this application or information page.','Resources','#5865ce'];let o={...(published[path]||{}),...(overrides[path]||{})};return {path,icon:String(o.icon??def[0]).slice(0,8),title:String(o.title??def[1]),desc:String(o.desc??def[2]),cat:cats.includes(o.cat)?o.cat:def[3],color:validColor(o.color)?o.color:def[4],hidden:!!o.hidden,exists:discovered.includes(path)||!ready}}).filter(e=>e.exists)}
+function render(){let all=entries().filter(x=>!x.hidden),q=$('#search').value.trim().toLowerCase(),a=all.filter(x=>(active==='All'||x.cat===active)&&[x.title,x.desc,x.path].join(' ').toLowerCase().includes(q));if($('#sort').value==='az')a.sort((x,y)=>x.title.localeCompare(y.title));if($('#sort').value==='za')a.sort((x,y)=>y.title.localeCompare(x.title));$('#total').textContent=all.length;$('#teachers').textContent=all.filter(x=>x.cat==='Teachers').length;$('#office').textContent=all.filter(x=>x.cat==='Office').length;$('#grid').replaceChildren();if(!a.length){let x=document.createElement('div');x.className='empty';x.textContent='No matching modules found. Try a different search or category.';$('#grid').append(x)}a.forEach((x,i)=>{let article=document.createElement('article');article.className='module';article.style.setProperty('--accent',x.color);article.style.animationDelay=Math.min(i*45,400)+'ms';article.innerHTML=`<div class="module-top"><div class="module-icon">${esc(x.icon)}</div><span class="tag">${esc(x.cat)}</span></div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p><div class="card-foot"><a class="open" href="${encodeURI(x.path)}" target="_blank" rel="noopener noreferrer">Open Module ↗</a><button class="preview" title="Preview module" aria-label="Preview ${esc(x.title)}" data-preview="${esc(x.path)}">◫</button></div>`;$('#grid').append(article)});$('#breadcrumb').textContent=active==='All'?'Overview':active;$('#subtitle').textContent=`Showing ${a.length} of ${all.length} available modules`}
+async function discover(){try{const cfg=await fetch('dashboard-config.json',{cache:'no-store'});if(cfg.ok){const c=await cfg.json();published=c.overrides||{}}const r=await fetch(BASE+'/git/trees/main?recursive=1',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});if(!r.ok)throw Error('GitHub HTTP '+r.status);const d=await r.json();if(d.truncated)throw Error('Repository listing is incomplete');discovered=d.tree.filter(x=>x.type==='blob'&&x.path.startsWith('docs/')&&/\.html$/i.test(x.path)&&x.path!=='docs/index.html').map(x=>x.path.slice(5));ready=true;render();return true}catch(e){console.warn('GitHub directory sync unavailable',e);ready=false;render();return false}}
+function close(){const ov=$('#overlay');ov.classList.remove('show');$('#dialog').replaceChildren();document.body.style.overflow=''}function modal(html,large=false){let d=$('#dialog');d.className='modal'+(large?' large':'');d.innerHTML=html;$('#overlay').classList.add('show');document.body.style.overflow='hidden';d.querySelector('[data-close]')?.focus()}
+function preview(path){if(!validPath(path))return;previewPath=path;let title=entries().find(e=>e.path===path)?.title||path;modal(`<div class="modal-header"><b>${esc(title)}</b><div><a class="btn secondary" style="display:inline-block" href="${encodeURI(path)}" target="_blank" rel="noopener">Open ↗</a> <button class="btn secondary" data-close>✕</button></div></div><iframe title="${esc(title)} preview" src="${encodeURI(path)}" loading="lazy"></iframe>`,true)}
+function manage(){let list=entries();modal(`<div class="modal-header"><h2>⚙ Manage Dashboard</h2><button class="btn secondary" data-close>✕</button></div><p>Edit titles, add HTML links or hide cards. Your changes save in this browser. Export dashboard-config.json and commit it to docs/ to publish for everyone.</p><div class="notice">🔒 No GitHub credentials are required or stored. Commit the exported dashboard-config.json in docs/ to publish your changes for all visitors. Add or remove actual HTML files in docs/ to auto-sync cards.</div><div id="manage-list">${list.map(x=>`<div class="manage-item"><span>${esc(x.icon)}</span><div style="flex:1;min-width:0"><b>${esc(x.title)}</b><small>${esc(x.path)} ${x.hidden?'• Hidden':''}</small></div><button data-edit="${esc(x.path)}">Edit</button><button data-hide="${esc(x.path)}">${x.hidden?'Show':'Hide'}</button></div>`).join('')}</div><div class="actions" style="justify-content:space-between"><button class="btn secondary" id="export">⬇ Export configuration</button><button class="btn" id="new">＋ Add HTML Page</button></div>`)}
+function editor(path=''){const e=entries().find(x=>x.path===path)||{path:'',title:'',desc:'',icon:'📄',cat:'Resources',color:'#5865ce'};modal(`<div class="modal-header"><h2>${path?'Edit Module':'Add HTML Module'}</h2><button class="btn secondary" data-close>✕</button></div><form id="editForm" class="form-grid"><label class="field full">HTML filename (relative to docs/)<input name="path" value="${esc(e.path)}" required placeholder="example.html" ${path?'readonly':''}></label><label class="field">Module title<input name="title" value="${esc(e.title)}" maxlength="90" required></label><label class="field">Icon / emoji<input name="icon" value="${esc(e.icon)}" maxlength="8"></label><label class="field full">Description<input name="desc" value="${esc(e.desc)}" maxlength="240"></label><label class="field">Category<select name="cat">${cats.map(c=>`<option ${e.cat===c?'selected':''}>${c}</option>`).join('')}</select></label><label class="field">Accent colour<input name="color" type="color" value="${esc(e.color)}"></label><div class="field full"><div id="error" role="status" style="color:#b82435"></div></div><div class="actions field full"><button type="button" class="btn secondary" id="back">Cancel</button><button class="btn" type="submit">Save Module</button></div></form>`);$('#editForm').onsubmit=ev=>{ev.preventDefault();let data=Object.fromEntries(new FormData(ev.target));data.path=data.path.trim();if(!validPath(data.path)||data.path==='index.html'){$('#error').textContent='Enter a safe relative .html filename, for example guide.html';return}if(!ready&&!defaults[data.path]&&!discovered.includes(data.path)){$('#error').textContent='GitHub file discovery is unavailable. New cards can be saved locally but verify the file exists.'}let {path:p,...details}=data;overrides[p]={...overrides[p],...details,hidden:false};save();render();manage()}}
+function exportConfig(){let data=JSON.stringify({version:2,overrides:{...published,...overrides}},null,2),url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='dashboard-config.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('#grid').onclick=e=>{let b=e.target.closest('[data-preview]');if(b)preview(b.dataset.preview)};$('#manage').onclick=manage;$('#overlay').onclick=e=>{if(e.target===$('#overlay'))close()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#overlay').classList.contains('show'))close()});$('#dialog').onclick=e=>{let t=e.target.closest('button');if(!t)return;if(t.hasAttribute('data-close'))close();else if(t.id==='new')editor();else if(t.id==='back')manage();else if(t.id==='export')exportConfig();else if(t.dataset.edit)editor(t.dataset.edit);else if(t.dataset.hide){let p=t.dataset.hide;overrides[p]={...overrides[p],hidden:!entries().find(x=>x.path===p)?.hidden};save();render();manage()}};
+$('#nav').onclick=e=>{let b=e.target.closest('[data-cat]');if(!b)return;active=b.dataset.cat;$('#category').value=active;document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x===b));$('#sidebar').classList.remove('open');$('#scrim').classList.remove('show');render()};$('#category').onchange=e=>{active=e.target.value;document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.cat===active));render()};$('#search').oninput=render;$('#sort').onchange=render;$('#menu').onclick=()=>{$('#sidebar').classList.toggle('open');$('#scrim').classList.toggle('show')};$('#scrim').onclick=()=>{$('#sidebar').classList.remove('open');$('#scrim').classList.remove('show')};$('#sync').onclick=async()=>{let b=$('#sync');b.disabled=true;b.textContent='…';let ok=await discover();b.textContent=ok?'✓':'!';setTimeout(()=>{b.textContent='↻';b.disabled=false},1300)};$('#theme').onclick=()=>{document.body.classList.toggle('night');if(document.body.classList.contains('night')){document.documentElement.style.setProperty('--bg','#141a30');document.documentElement.style.setProperty('--card','#202a45');document.documentElement.style.setProperty('--text','#f1f4ff');document.documentElement.style.setProperty('--muted','#b4bfd8');document.documentElement.style.setProperty('--line','#38425b')}else for(let k of ['--bg','--card','--text','--muted','--line'])document.documentElement.style.removeProperty(k)};$('#year').textContent=new Date().getFullYear();render();discover();
+</script></body></html>
