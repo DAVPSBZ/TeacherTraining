@@ -2,133 +2,256 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teacher Training Dashboard | DAV Bihar Zone J</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workshop uploads</title>
 <style>
-:root{--bg:#eef1f8;--card:#fff;--ink:#141c3a;--mute:#59627f;--line:#d5daea;--navy:#17255a;--gold:#f2b705;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1430;--card:#19214a;--ink:#eef0fb;--mute:#aab2d5;--line:#303a6b;--navy:#0a0f26;color-scheme:dark}}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
-header{background:var(--navy);color:#fff;border-bottom:5px solid var(--gold);padding:18px 16px}
-.bar{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
-h1{font:700 1.5rem/1.2 Georgia,serif}
-header p{opacity:.8;font-size:.9rem}
-button,input{font:inherit;border-radius:8px;border:1px solid var(--line);padding:8px 14px;background:var(--card);color:var(--ink)}
-button{cursor:pointer}
-button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#141c3a;font-weight:700}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.group{display:flex;gap:6px;flex-wrap:wrap}
-#stage{margin:20px auto;padding:0 14px;max-width:1200px;container-type:inline-size;transition:max-width .25s}
-#stage.tab{max-width:768px}
-#stage.mobile{max-width:390px}
-.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
-#q{flex:1;min-width:200px}
-#grid{display:grid;gap:14px;grid-template-columns:1fr}
-@container(min-width:600px){#grid{grid-template-columns:repeat(2,1fr)}}
-@container(min-width:900px){#grid{grid-template-columns:repeat(3,1fr)}}
-.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.icon{font-size:2rem}
-h2{font-size:1.15rem}
-.card p{color:var(--mute);flex:1}
-.acts{display:flex;gap:8px}
-.acts>*{flex:1;text-align:center}
-.open{background:var(--ink);color:var(--card);text-decoration:none;border-radius:8px;padding:8px}
-dialog{margin:auto;width:96vw;height:94vh;max-width:96vw;max-height:94vh;border:0;border-radius:12px;background:var(--bg);color:var(--ink);padding:10px}
-dialog[open]{display:flex;flex-direction:column;gap:10px}
-dialog::backdrop{background:#000a}
-.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
-iframe{flex:1;width:100%;margin:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
-dialog.tab iframe{max-width:768px}
-dialog.mobile iframe{max-width:390px}
+:root{--m:#7a1f2b;--g:#f4b23c;--ink:#241a1c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:480px;background:#f5f3f6;color:var(--ink);font:16px/1.4 system-ui,sans-serif;overscroll-behavior-y:none;padding-bottom:90px}
+header{background:linear-gradient(135deg,#7a1f2b,#b23a48);color:#fff;display:flex;gap:12px;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 22px;border-radius:0 0 26px 26px}
+header img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:50%;padding:4px;animation:pop .6s}
+h1{font-size:1.2rem;margin:0}section{padding:14px;animation:up .35s}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;border-top:3px solid var(--g);animation:up .4s}
+label{display:block;font-weight:600;font-size:.85rem;margin-bottom:10px}
+select,input,button{font:inherit}
+select,input:not([type=checkbox]):not([type=file]){width:100%;min-height:46px;margin-top:4px;padding:8px 10px;border:1.5px solid #d8cfd3;border-radius:10px;background:#fff}
+.drop{display:block;border:2px dashed var(--m);border-radius:12px;padding:16px;text-align:center;word-break:break-all;margin-bottom:10px;transition:.2s}
+.drop.has{background:#fff4dc;border-style:solid}.off .drop{opacity:.4}.done{border-color:#1d8a52}
+button{min-height:48px;border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:#eee6e9;color:var(--m);transition:transform .12s}
+button:active{transform:scale(.96)}.main{background:var(--m);color:#fff;width:100%}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:flex;gap:8px;background:#fff;padding:10px 10px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #0001}
+nav button{flex:1}nav .on{background:var(--g);color:var(--ink)}
+#modal{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#sheet{background:#fff;width:100%;max-width:480px;max-height:85dvh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:sheet .35s;text-align:center}
+#sheet button{width:100%;margin-top:8px}#sheet label{text-align:left}
+.bar{height:12px;background:#eee;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--g);transition:width .4s}
+.tick{width:96px;height:96px;fill:none;stroke:#1d8a52;stroke-width:6;stroke-linecap:round;animation:pop .6s}
+.tick *{stroke-dasharray:200;stroke-dashoffset:200;animation:draw .8s .2s forwards}
+.bit{position:fixed;top:-10px;width:9px;height:14px;z-index:9;animation:fall 2.2s ease-in forwards}
+.meta{font-size:.85rem;color:#6b5d61;margin:4px 0 8px}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}@keyframes pop{from{transform:scale(0)}70%{transform:scale(1.15)}}
+@keyframes sheet{from{transform:translateY(100%)}}@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}.bit{display:none}}
 </style>
 </head>
 <body>
-<header><div class="bar">
-  <div><h1>Teacher Training Dashboard</h1><p>DAV Public Schools, Bihar Zone J</p></div>
-  <div class="group views" aria-label="Screen view"></div>
-</div></header>
+<header><img src="https://davrecruit.davcmc.in/assets/img/logo.png" alt="DAV logo" onerror="this.hidden=true"><h1>Workshop uploads</h1></header>
 
-<main id="stage">
-  <div class="tools">
-    <input id="q" type="search" placeholder="Search pages" aria-label="Search pages">
-    <div class="group" id="filters"></div>
-  </div>
-  <div id="grid"></div>
-</main>
-
-<dialog id="dlg">
-  <div class="top"><strong id="name"></strong><div class="group views"></div>
-  <div class="group"><button id="newtab">Open in new tab</button><button id="close">Close</button></div></div>
-  <iframe id="frame" title="Page preview"></iframe>
-</dialog>
+<section id="up">
+  <div class="card" id="details"></div>
+  <div id="boxes"></div>
+  <button id="add" style="width:100%;margin-bottom:10px">Add another file</button>
+  <button id="send" class="main">Upload files</button>
+</section>
+<section id="view" hidden>
+  <input id="search" placeholder="Search school, subject, file…">
+  <p><button id="refresh">Refresh list</button></p>
+  <div id="list"></div>
+</section>
+<nav><button data-tab="up" class="on">Upload</button><button data-tab="view">View files</button></nav>
+<div id="modal" hidden><div id="sheet"></div></div>
 
 <script>
-// Edit this list to add or change cards: [file, icon, title, description, group, colour]
-const PAGES = [
- ["index.html","📝","Training needs proforma","Teachers and master trainers submit their training needs.","Teachers","#2f6fed"],
- ["admin.html","🔐","Admin dashboard","Training need responses, summaries and downloads.","Office","#c0392b"],
- ["SchReg.html","🏫","Teacher data entry","Add school teachers one by one or upload them from Excel.","Schools","#0f9d76"],
- ["mt.html","🎓","Master trainers","Register as a trainer and view the trainer directory.","Teachers","#8b4fd6"],
- ["Schedule.html","📅","Schedule and working papers","Upload and download workshop schedules and working papers.","Teachers","#e0701b"],
- ["Feedback.html","⭐","Session feedback","Give feedback for up to four training sessions.","Teachers","#d6407a"],
- ["Report.html","📋","Training organiser","Registration lists, attendance sheets and observation forms.","Office","#0d8ea8"],
- ["photo.html","📸","Upload training photos and videos","Upload the best highlights of the training session.","Teachers","#c0392b"],
- ["Cer.html","🏅","Training certificate","Download your training participation certificate.","Teachers","#b8860b"],
- ["material.html","📚","Training Resources & Assignments","Upload and share training materials, assignments, presentations, worksheets, and other learning resources.","Teachers","#b8860b"] 
-];
-const $ = s => document.querySelector(s);
-const save = (k,v) => { try{localStorage.setItem(k,v)}catch(e){} };
-const load = k => { try{return localStorage.getItem(k)}catch(e){return null} };
-let group = "All", current = "";
+// Paste your Apps Script web app URL (ends in /exec)
+const API = 'https://script.google.com/macros/s/AKfycbybohdGvmqiPFSHTlxVwC3njUj8VmLmDbQfkJw-3mXsY0Q1CqZMqBWP7AzoU-pRLOYY/exec';
 
-function setView(v){
-  $("#stage").className = $("#dlg").className = v;
-  document.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
-  save("view", v);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const uid = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+const PHASES = ['Phase - I','Phase - II','Phase - III','Other'], DAYS = ['Day-1','Day-2','Day-3','Day-4'];
+const TYPES = ['Activity Sheet','Homework','Assignment','Other'], RP = ['Activity Sheet','Presentation','Handout','Notes','Other'];
+const OTHER = 'Not in list';
+const teacherName = () => String((S.v.teacher === OTHER ? S.v.teacherOther : S.v.teacher) || '').trim();
+const teacherList = v => [...new Set((L.teachers || []).filter(t => t[0] === v.school && t[1] === v.subject && t[2] === v.level).map(t => t[3]))].sort().concat(OTHER);
+const ACCEPT = '.doc,.docx,.xls,.xlsx,.csv,.pdf,image/*,video/*,.heic,.mkv';
+const opts = (list, v) => '<option value="">Select</option>' + list.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('');
+
+async function call(action, body = {}) {
+  const res = await fetch(API, { method: 'POST', body: JSON.stringify({ action, ...body }) }); // text/plain avoids CORS preflight
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error);
+  return j.data;
 }
-document.querySelectorAll(".views").forEach(box => {
-  [["pc","🖥️ PC"],["tab","📱 Tab"],["mobile","📲 Mobile"]].forEach(([v,t]) => {
-    const b = document.createElement("button");
-    b.dataset.v = v; b.textContent = t; b.onclick = () => setView(v);
-    box.append(b);
+
+/* ---------- saved state: text in localStorage, files in IndexedDB ---------- */
+let S = { v: {}, boxes: [] }, L = { schools: [], levels: {} }, files = {}, busy = false, rows = [];
+try { S = JSON.parse(localStorage.dav) || S; } catch (e) {}
+try { L = JSON.parse(localStorage.davLists) || L; } catch (e) {}
+const save = () => { try { localStorage.dav = JSON.stringify(S); } catch (e) {} };
+const db = new Promise((ok, no) => {
+  const r = indexedDB.open('dav', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('f');
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+});
+async function idb(method, ...args) {
+  const d = await db;
+  return new Promise((ok, no) => {
+    const t = d.transaction('f', 'readwrite'), r = t.objectStore('f')[method](...args);
+    t.oncomplete = () => ok(r.result); t.onerror = t.onabort = () => no(t.error);
   });
-});
-
-function render(){
-  const q = $("#q").value.toLowerCase();
-  const list = PAGES.filter(p => (group === "All" || p[4] === group) && (p[2]+p[3]).toLowerCase().includes(q));
-  $("#grid").innerHTML = list.map(([f,i,t,d,,c]) => `
-    <article class="card" style="--c:${c}">
-      <span class="icon">${i}</span><h2>${t}</h2><p>${d}</p>
-      <div class="acts"><a class="open" href="${f}" target="_blank" rel="noopener">Open</a>
-      <button data-f="${f}" data-t="${t}">Preview</button></div>
-    </article>`).join("") || "<p>No page matches. Clear the search or choose All.</p>";
 }
-["All","Teachers","Schools","Office"].forEach(g => {
-  const b = document.createElement("button");
-  b.textContent = g; b.setAttribute("aria-pressed", g === group);
-  b.onclick = () => {
-    group = g;
-    [...$("#filters").children].forEach(x => x.setAttribute("aria-pressed", x === b));
-    render();
-  };
-  $("#filters").append(b);
-});
-$("#q").oninput = render;
-$("#grid").onclick = e => {
-  const b = e.target.closest("[data-f]");
-  if(!b) return;
-  current = b.dataset.f;
-  $("#name").textContent = b.dataset.t;
-  $("#frame").src = current;
-  $("#dlg").showModal();
-};
-$("#close").onclick = () => $("#dlg").close();
-$("#dlg").onclose = () => $("#frame").src = "about:blank";
-$("#newtab").onclick = () => window.open(current, "_blank", "noopener");
 
-render();
-setView(load("view") || (innerWidth < 600 ? "mobile" : innerWidth < 1000 ? "tab" : "pc"));
+/* ---------- form ---------- */
+const newBox = () => ({ uid: uid(), type: '', other: '', none: false, done: false });
+const isRP = () => S.v.by === 'Resource Person';
+function render() {
+  const v = S.v, locked = S.boxes.some(b => b.done) ? 'disabled' : '';
+  const sel = (k, label, list) => `<label>${label}<select data-k="${k}" ${locked}>${opts(list, v[k])}</select></label>`;
+  const inp = (k, label, type) => `<label>${label}<input data-k="${k}" type="${type}" value="${esc(v[k])}" ${locked}></label>`;
+  $('details').innerHTML = sel('school','School name',L.schools) + sel('subject','Subject',Object.keys(L.levels)) +
+    sel('level','Level',L.levels[v.subject] || []) + sel('teacher','Teacher name',teacherList(v)) +
+    (v.teacher === OTHER ? inp('teacherOther','Type teacher name','text') : '') + sel('phase','Phase',PHASES) + sel('day','Day',DAYS) +
+    inp('date','Date','date') + sel('by','Uploaded by',['Teacher','Resource Person']) + inp('email','Your email (needed to edit later)','email');
+  $('boxes').innerHTML = S.boxes.map((b, i) => `<div class="card ${b.none ? 'off' : ''} ${b.done ? 'done' : ''}" data-i="${i}">
+    <label>Document type ${i + 1}<select data-b="type" ${b.done ? 'disabled' : ''}>${opts(isRP() ? RP : TYPES, b.type)}</select></label>
+    ${b.type === 'Other' ? `<label>Name the document type<input data-b="other" maxlength="60" value="${esc(b.other)}"></label>` : ''}
+    <label class="drop ${b.name ? 'has' : ''}">${b.done ? 'Uploaded ✔' : esc(b.name || 'Tap to choose a file')}<input type="file" data-b="file" accept="${ACCEPT}" hidden ${b.none || b.done ? 'disabled' : ''}></label>
+    ${isRP() ? `<label><input type="checkbox" data-b="none" ${b.none ? 'checked' : ''} ${b.done ? 'disabled' : ''}> No Document</label>` : ''}</div>`).join('');
+  $('add').hidden = v.by !== 'Teacher';
+}
+$('up').addEventListener('input', e => {
+  const k = e.target.dataset.k;
+  if (k) { S.v[k] = e.target.value; save(); }
+  if (e.target.dataset.b === 'other') { S.boxes[e.target.closest('[data-i]').dataset.i].other = e.target.value; save(); }
+});
+$('up').addEventListener('change', async e => {
+  const { k, b } = e.target.dataset;
+  if (k === 'subject') S.v.level = '';
+  if (['school','subject','level'].includes(k)) S.v.teacher = S.v.teacherOther = '';
+  if (['school','subject','level','teacher'].includes(k)) render();
+  if (k === 'by') {
+    S.boxes.forEach(x => { delete files[x.uid]; idb('delete', x.uid).catch(() => {}); });
+    S.boxes = Array.from({ length: isRP() ? 10 : S.v.by ? 1 : 0 }, newBox); render();
+  }
+  if (b) {
+    const box = S.boxes[e.target.closest('[data-i]').dataset.i];
+    if (b === 'type') box.type = e.target.value;
+    if (b === 'none') box.none = e.target.checked;
+    if (b === 'file' && e.target.files[0]) {
+      const f = e.target.files[0];
+      if (f.size > 500 * 1048576) return tell('File is over 500 MB.');
+      files[box.uid] = f; box.name = f.name;
+      idb('put', f, box.uid).catch(() => tell('This file is too large to save on the phone. Keep the app open until it uploads.'));
+    }
+    if (b !== 'other') render();
+  }
+  save();
+});
+$('add').onclick = () => { S.boxes.push(newBox()); save(); render(); };
+
+/* ---------- sheets and upload ---------- */
+function show(html) { $('sheet').innerHTML = html; $('modal').hidden = false; }
+const close = () => $('modal').hidden = true;
+function tell(msg) { show(`<p>${esc(msg)}</p><button class="main" onclick="close_()">OK</button>`); }
+window.close_ = close;
+function ask(html, yes) {
+  return new Promise(ok => {
+    show(`${html}<button class="main" id="yes">${yes}</button><button id="no">Cancel</button>`);
+    $('yes').onclick = () => { close(); ok(true); }; $('no').onclick = () => { close(); ok(false); };
+  });
+}
+const b64 = blob => new Promise((ok, no) => {
+  const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = () => no(new Error('Choose the file again.')); r.readAsDataURL(blob);
+});
+
+$('send').onclick = async () => {
+  const v = S.v;
+  if (['school','subject','level','phase','day','date','by','email'].some(k => !v[k])) return tell('Fill in all the details first.');
+  if (!teacherName()) return tell('Choose or type the teacher name.');
+  if (!/^\S+@\S+\.\S+$/.test(v.email)) return tell('Check your email address.');
+  const bad = S.boxes.findIndex(b => !b.done && !b.none && (!b.type || !files[b.uid] || (b.type === 'Other' && !b.other.trim())));
+  if (bad > -1) return tell(`Box ${bad + 1}: choose the document type and file.`);
+  const count = S.boxes.filter(b => !b.none).length;
+  if (!await ask(`<h2>Upload now?</h2><p>${esc(v.school)}<br>${esc(teacherName())}<br>${esc(v.subject)}, ${esc(v.level)}<br>${esc(v.phase)}, ${esc(v.day)}, ${esc(v.date)}<br><b>${count} file(s)</b></p>`, 'Yes, upload')) return;
+  busy = true;
+  show('<h2>Uploading</h2><p id="stat">Starting…</p><div class="bar"><i id="fill"></i></div><p>Keep this app open if you can.</p>');
+  let lock; try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  try {
+    for (const [i, b] of S.boxes.entries()) {
+      if (b.done) continue;
+      const meta = { ...v, teacher: teacherName(), uid: b.uid }, type = b.type === 'Other' ? b.other.trim() : b.type || 'Box ' + (i + 1);
+      if (b.none) await call('nodoc', { meta, type });
+      else {
+        const f = files[b.uid], step = 5 * 1048576;
+        const r = await call('start', { meta, type, name: f.name, size: f.size });
+        if (!r.done) for (let at = 0; at < f.size; at += step) {
+          $('stat').textContent = `File ${i + 1} of ${S.boxes.length}: ${f.name}`;
+          $('fill').style.width = (at / f.size * 100) + '%';
+          await call('chunk', { ticket: r.ticket, at, data: await b64(f.slice(at, at + step)) });
+        }
+      }
+      b.done = true; save(); idb('delete', b.uid).catch(() => {});
+    }
+    const email = v.email;
+    S = { v: { email }, boxes: [] }; files = {}; save(); render();
+    show('<svg class="tick" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><path d="M28 52l15 15 30-33"/></svg><h2>Upload complete</h2><p>Your files are saved.</p><button class="main" onclick="close_()">Done</button>');
+    for (let i = 0; i < 60; i++) {
+      const p = document.createElement('i'); p.className = 'bit';
+      p.style.cssText = `left:${Math.random() * 100}%;background:${['#f4b23c','#7a1f2b','#1d8a52','#3b6fd4'][i % 4]};animation-delay:${Math.random()}s`;
+      document.body.append(p); setTimeout(() => p.remove(), 3500);
+    }
+  } catch (err) { render(); tell(err.message + ' Your work is saved. Tap Upload files to send the rest.'); }
+  busy = false; lock?.release();
+};
+
+/* ---------- view, OTP, edit, delete ---------- */
+function drawList() {
+  const q = $('search').value.toLowerCase();
+  $('list').innerHTML = rows.filter(r => Object.values(r).join(' ').toLowerCase().includes(q)).map(r => `<div class="card">
+    <b>${esc(r['File name'])}</b><div class="meta">${esc(r.School)}<br>Teacher: ${esc(r['Teacher Name'])}<br>${esc(r.Subject)}, ${esc(r.Level)}<br>${esc(r.Phase)}, ${esc(r.Day)}, ${esc(r.Date)}<br>${esc(r['Document Type'])}, by ${esc(r['Uploaded by'])}</div>
+    ${/^https:\/\/drive\.google\.com\//.test(r.Link) ? `<a href="${esc(r.Link)}" target="_blank" rel="noopener"><button>View</button></a>` : ''}
+    <button data-id="${esc(r.ID)}">Edit</button></div>`).join('') || '<p>No files found.</p>';
+}
+async function loadList() {
+  $('list').innerHTML = '<p>Loading…</p>';
+  try { rows = await call('list'); drawList(); } catch (e) { $('list').innerHTML = `<p>${esc(e.message)}</p>`; }
+}
+$('search').oninput = drawList; $('refresh').onclick = loadList;
+$('list').onclick = e => {
+  const id = e.target.dataset.id;
+  if (!id) return;
+  show(`<h2>Verify your email</h2><label>Email used for upload<input id="em" type="email" value="${esc(S.v.email)}"></label><p id="err"></p><button class="main" id="get">Send OTP</button><button onclick="close_()">Cancel</button>`);
+  $('get').onclick = async () => {
+    const email = $('em').value; $('get').disabled = true;
+    try {
+      await call('otp', { id, email });
+      show('<h2>Enter OTP</h2><label>Sent to your email<input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><p id="err"></p><button class="main" id="ok">Verify</button><button onclick="close_()">Cancel</button>');
+      $('ok').onclick = async () => {
+        try { editor(rows.find(r => r.ID === id), await call('verify', { id, email, code: $('code').value })); }
+        catch (x) { $('err').textContent = x.message; }
+      };
+    } catch (x) { $('err').textContent = x.message; $('get').disabled = false; }
+  };
+};
+function editor(r, token) {
+  show(`<h2>Edit record</h2><label>Phase<select id="ep">${opts(PHASES, r.Phase)}</select></label><label>Day<select id="ed">${opts(DAYS, r.Day)}</select></label>
+    <label>Date<input id="edt" type="date" value="${esc(r.Date)}"></label><label>Document type<input id="ety" value="${esc(r['Document Type'])}"></label>
+    <p id="err"></p><button class="main" id="sv">Save changes</button><button id="del">Delete</button><button onclick="close_()">Cancel</button>`);
+  const run = async (action, body) => {
+    try { await call(action, { token, ...body }); close(); loadList(); } catch (x) { tell(x.message); }
+  };
+  $('sv').onclick = () => run('edit', { changes: { Phase: $('ep').value, Day: $('ed').value, Date: $('edt').value, 'Document Type': $('ety').value } });
+  $('del').onclick = async () => { if (await ask('<h2>Delete this file?</h2><p>It moves to Drive trash.</p>', 'Delete')) run('remove', {}); };
+}
+
+/* ---------- tabs and start ---------- */
+function tab(name) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  $('up').hidden = name !== 'up'; $('view').hidden = name !== 'view';
+  S.tab = name; save(); if (name === 'view') loadList();
+}
+document.querySelector('nav').onclick = e => e.target.dataset.tab && tab(e.target.dataset.tab);
+addEventListener('beforeunload', e => { if (busy) e.preventDefault(); });
+(async () => {
+  for (const b of S.boxes) if (!b.done && b.name) {
+    files[b.uid] = await idb('get', b.uid).catch(() => null);
+    if (!files[b.uid]) b.name = '';
+  }
+  render(); tab(S.tab || 'up');
+  try { L = await call('lists'); localStorage.davLists = JSON.stringify(L); render(); }
+  catch (e) { if (!L.schools.length) tell('Could not load school list. Check the web app URL and your internet.'); }
+})();
 </script>
 </body>
 </html>
