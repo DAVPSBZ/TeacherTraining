@@ -54,13 +54,16 @@ nav button{flex:1}nav .on{background:var(--g);color:var(--ink)}
 
 <script>
 // Paste your Apps Script web app URL (ends in /exec)
-const API = 'https://script.google.com/macros/s/AKfycbxGwxTmZcec7VW_n9Mu3OMm1wLmT8Bw4MRmbCnuFmO5iQVd3ZvflT4TeFrcASCY9A/exec';
+const API = 'https://script.google.com/macros/s/AKfycbybohdGvmqiPFSHTlxVwC3njUj8VmLmDbQfkJw-3mXsY0Q1CqZMqBWP7AzoU-pRLOYY/exec';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const uid = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
 const PHASES = ['Phase - I','Phase - II','Phase - III','Other'], DAYS = ['Day-1','Day-2','Day-3','Day-4'];
 const TYPES = ['Activity Sheet','Homework','Assignment','Other'], RP = ['Activity Sheet','Presentation','Handout','Notes','Other'];
+const OTHER = 'Not in list';
+const teacherName = () => String((S.v.teacher === OTHER ? S.v.teacherOther : S.v.teacher) || '').trim();
+const teacherList = v => [...new Set((L.teachers || []).filter(t => t[0] === v.school && t[1] === v.subject && t[2] === v.level).map(t => t[3]))].sort().concat(OTHER);
 const ACCEPT = '.doc,.docx,.xls,.xlsx,.csv,.pdf,image/*,video/*,.heic,.mkv';
 const opts = (list, v) => '<option value="">Select</option>' + list.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('');
 
@@ -97,7 +100,8 @@ function render() {
   const sel = (k, label, list) => `<label>${label}<select data-k="${k}" ${locked}>${opts(list, v[k])}</select></label>`;
   const inp = (k, label, type) => `<label>${label}<input data-k="${k}" type="${type}" value="${esc(v[k])}" ${locked}></label>`;
   $('details').innerHTML = sel('school','School name',L.schools) + sel('subject','Subject',Object.keys(L.levels)) +
-    sel('level','Level',L.levels[v.subject] || []) + sel('phase','Phase',PHASES) + sel('day','Day',DAYS) +
+    sel('level','Level',L.levels[v.subject] || []) + sel('teacher','Teacher name',teacherList(v)) +
+    (v.teacher === OTHER ? inp('teacherOther','Type teacher name','text') : '') + sel('phase','Phase',PHASES) + sel('day','Day',DAYS) +
     inp('date','Date','date') + sel('by','Uploaded by',['Teacher','Resource Person']) + inp('email','Your email (needed to edit later)','email');
   $('boxes').innerHTML = S.boxes.map((b, i) => `<div class="card ${b.none ? 'off' : ''} ${b.done ? 'done' : ''}" data-i="${i}">
     <label>Document type ${i + 1}<select data-b="type" ${b.done ? 'disabled' : ''}>${opts(isRP() ? RP : TYPES, b.type)}</select></label>
@@ -113,7 +117,9 @@ $('up').addEventListener('input', e => {
 });
 $('up').addEventListener('change', async e => {
   const { k, b } = e.target.dataset;
-  if (k === 'subject') { S.v.level = ''; render(); }
+  if (k === 'subject') S.v.level = '';
+  if (['school','subject','level'].includes(k)) S.v.teacher = S.v.teacherOther = '';
+  if (['school','subject','level','teacher'].includes(k)) render();
   if (k === 'by') {
     S.boxes.forEach(x => { delete files[x.uid]; idb('delete', x.uid).catch(() => {}); });
     S.boxes = Array.from({ length: isRP() ? 10 : S.v.by ? 1 : 0 }, newBox); render();
@@ -152,18 +158,19 @@ const b64 = blob => new Promise((ok, no) => {
 $('send').onclick = async () => {
   const v = S.v;
   if (['school','subject','level','phase','day','date','by','email'].some(k => !v[k])) return tell('Fill in all the details first.');
+  if (!teacherName()) return tell('Choose or type the teacher name.');
   if (!/^\S+@\S+\.\S+$/.test(v.email)) return tell('Check your email address.');
   const bad = S.boxes.findIndex(b => !b.done && !b.none && (!b.type || !files[b.uid] || (b.type === 'Other' && !b.other.trim())));
   if (bad > -1) return tell(`Box ${bad + 1}: choose the document type and file.`);
   const count = S.boxes.filter(b => !b.none).length;
-  if (!await ask(`<h2>Upload now?</h2><p>${esc(v.school)}<br>${esc(v.subject)}, ${esc(v.level)}<br>${esc(v.phase)}, ${esc(v.day)}, ${esc(v.date)}<br><b>${count} file(s)</b></p>`, 'Yes, upload')) return;
+  if (!await ask(`<h2>Upload now?</h2><p>${esc(v.school)}<br>${esc(teacherName())}<br>${esc(v.subject)}, ${esc(v.level)}<br>${esc(v.phase)}, ${esc(v.day)}, ${esc(v.date)}<br><b>${count} file(s)</b></p>`, 'Yes, upload')) return;
   busy = true;
   show('<h2>Uploading</h2><p id="stat">Starting…</p><div class="bar"><i id="fill"></i></div><p>Keep this app open if you can.</p>');
   let lock; try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}
   try {
     for (const [i, b] of S.boxes.entries()) {
       if (b.done) continue;
-      const meta = { ...v, uid: b.uid }, type = b.type === 'Other' ? b.other.trim() : b.type || 'Box ' + (i + 1);
+      const meta = { ...v, teacher: teacherName(), uid: b.uid }, type = b.type === 'Other' ? b.other.trim() : b.type || 'Box ' + (i + 1);
       if (b.none) await call('nodoc', { meta, type });
       else {
         const f = files[b.uid], step = 5 * 1048576;
@@ -192,7 +199,7 @@ $('send').onclick = async () => {
 function drawList() {
   const q = $('search').value.toLowerCase();
   $('list').innerHTML = rows.filter(r => Object.values(r).join(' ').toLowerCase().includes(q)).map(r => `<div class="card">
-    <b>${esc(r['File name'])}</b><div class="meta">${esc(r.School)}<br>${esc(r.Subject)}, ${esc(r.Level)}<br>${esc(r.Phase)}, ${esc(r.Day)}, ${esc(r.Date)}<br>${esc(r['Document Type'])}, by ${esc(r['Uploaded by'])}</div>
+    <b>${esc(r['File name'])}</b><div class="meta">${esc(r.School)}<br>Teacher: ${esc(r['Teacher Name'])}<br>${esc(r.Subject)}, ${esc(r.Level)}<br>${esc(r.Phase)}, ${esc(r.Day)}, ${esc(r.Date)}<br>${esc(r['Document Type'])}, by ${esc(r['Uploaded by'])}</div>
     ${/^https:\/\/drive\.google\.com\//.test(r.Link) ? `<a href="${esc(r.Link)}" target="_blank" rel="noopener"><button>View</button></a>` : ''}
     <button data-id="${esc(r.ID)}">Edit</button></div>`).join('') || '<p>No files found.</p>';
 }
